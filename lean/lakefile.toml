@@ -1,0 +1,6 @@
+name = "cyclic_tag_certificates"
+version = "0.1.0"
+defaultTargets = ["CyclicTag"]
+
+[[lean_lib]]
+name = "CyclicTag"

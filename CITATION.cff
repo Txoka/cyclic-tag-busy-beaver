@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying manuscript and retain attribution to prior community results."
+title: "Finite certificates for small cyclic-tag Busy Beaver values"
+type: software
+version: 0.1.0
+abstract: "A Lean certificate checker and exhaustive cyclic-tag Busy Beaver bounds. Draft for independent review."
+authors:
+  - family-names: Cabello
+    given-names: Asier
+date-released: 2026-10-26
+license: MIT
+keywords:
+  - cyclic tag systems
+  - busy beaver
+  - Lean
+  - proof certificates

@@ -1,0 +1,1 @@
+{"summary":{"N":2,"counts":{"halt":5},"max_halt":1,"witnesses":[["0",[""]],["1",[""]]],"proofs":{},"limit":20000,"seconds":5.067699930805247e-05},"rows":[{"W":"","P":["0"],"kind":"halt","t":0},{"W":"","P":["1"],"kind":"halt","t":0},{"W":"0","P":[""],"kind":"halt","t":1},{"W":"1","P":[""],"kind":"halt","t":1},{"W":"","P":["",""],"kind":"halt","t":0}]}

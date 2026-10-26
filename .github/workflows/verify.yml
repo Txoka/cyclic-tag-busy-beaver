@@ -1,0 +1,25 @@
+name: Verify proofs
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python finder regression tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Verify pinned quotient and bound arithmetic
+        run: python3 zfc/verify_reduction.py
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          build: true
+          test: false
+          lint: false
+          use-github-cache: false
+      - name: Explicit axiom report
+        working-directory: lean
+        run: lake build CyclicTag.Audit

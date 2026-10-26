@@ -1,0 +1,90 @@
+Lean 4.35.0; kernel-evaluated proof build, 2026-10-26
+Target: CyclicTag
+✔ [53/83] Built CyclicTag.Generated.Certificates1 (327ms)
+✔ [54/83] Built CyclicTag.Generated.Certificates2 (339ms)
+✔ [55/83] Built CyclicTag.Generated.Certificates3 (397ms)
+✔ [56/83] Built CyclicTag.Generated.Certificates4 (400ms)
+✔ [57/83] Built CyclicTag.Generated.Certificates5 (447ms)
+✔ [58/83] Built CyclicTag.Generated.Certificates6 (549ms)
+✔ [59/83] Built CyclicTag.Generated.Bounds1 (308ms)
+✔ [60/83] Built CyclicTag.Generated.FixedBounds1 (331ms)
+✔ [61/83] Built CyclicTag.Generated.Bounds2 (389ms)
+✔ [62/83] Built CyclicTag.Generated.FixedBounds2 (328ms)
+✔ [63/83] Built CyclicTag.Generated.Bounds3 (414ms)
+✔ [64/83] Built CyclicTag.Generated.Bounds4 (452ms)
+✔ [65/83] Built CyclicTag.Generated.FixedBounds3 (394ms)
+✔ [66/83] Built CyclicTag.Generated.Certificates7 (948ms)
+✔ [67/83] Built CyclicTag.Generated.FixedBounds4 (449ms)
+✔ [68/83] Built CyclicTag.Generated.Bounds5 (574ms)
+✔ [69/83] Built CyclicTag.Generated.FixedBounds5 (523ms)
+✔ [70/83] Built CyclicTag.Generated.Certificates8 (2.1s)
+✔ [71/83] Built CyclicTag.Generated.Bounds6 (2.7s)
+✔ [72/83] Built CyclicTag.Generated.FixedBounds6 (2.4s)
+✔ [73/83] Built CyclicTag.Generated.Certificates9 (5.6s)
+✔ [74/83] Built CyclicTag.Generated.Bounds7 (7.5s)
+✔ [75/83] Built CyclicTag.Generated.FixedBounds7 (6.9s)
+✔ [76/83] Built CyclicTag.Generated.FixedBounds8 (9.5s)
+✔ [77/83] Built CyclicTag.Generated.Bounds8 (43s)
+✔ [78/83] Built CyclicTag.Generated.Bounds9 (61s)
+✔ [79/83] Built CyclicTag.Generated.Certificates10 (221s)
+✔ [80/83] Built CyclicTag.Generated.Bounds10 (436s)
+ℹ [81/83] Built CyclicTag.Results (54s)
+info: CyclicTag/Results.lean:81:0: 'CyclicTag.Results.variable_10' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Results.lean:82:0: 'CyclicTag.Results.fixed_8' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Results.lean:83:0: 'CyclicTag.Results.fixed_9' depends on axioms: [propext, Quot.sound]
+✔ [82/83] Built CyclicTag (231ms)
+Build completed successfully (83 jobs).
+Target: CyclicTag.Audit
+ℹ [80/82] Replayed CyclicTag.Results
+info: CyclicTag/Results.lean:81:0: 'CyclicTag.Results.variable_10' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Results.lean:82:0: 'CyclicTag.Results.fixed_8' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Results.lean:83:0: 'CyclicTag.Results.fixed_9' depends on axioms: [propext, Quot.sound]
+ℹ [82/82] Built CyclicTag.Audit (236ms)
+info: CyclicTag/Audit.lean:3:0: 'CyclicTag.checkAutomaton_correct' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:4:0: 'CyclicTag.machine_nonhalting' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:5:0: 'CyclicTag.pathCheck_sound' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:6:0: 'CyclicTag.haltPathCheck_sound' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:7:0: 'CyclicTag.checkBound_sound' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:8:0: 'CyclicTag.checkAll_sound' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:9:0: 'CyclicTag.checkAllFixed_sound' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:10:0: 'CyclicTag.checkAllUsing_sound' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:11:0: 'CyclicTag.checkAllFixedUsing_sound' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:12:0: 'CyclicTag.Results.variable_1' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:13:0: 'CyclicTag.Results.variable_2' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:14:0: 'CyclicTag.Results.variable_3' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:15:0: 'CyclicTag.Results.variable_4' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:16:0: 'CyclicTag.Results.variable_5' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:17:0: 'CyclicTag.Results.variable_6' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:18:0: 'CyclicTag.Results.variable_7' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:19:0: 'CyclicTag.Results.variable_8' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:20:0: 'CyclicTag.Results.variable_9' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:21:0: 'CyclicTag.Results.variable_10' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:22:0: 'CyclicTag.Results.fixed_1' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:23:0: 'CyclicTag.Results.fixed_2' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:24:0: 'CyclicTag.Results.fixed_3' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:25:0: 'CyclicTag.Results.fixed_4' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:26:0: 'CyclicTag.Results.fixed_5' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:27:0: 'CyclicTag.Results.fixed_6' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:28:0: 'CyclicTag.Results.fixed_7' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:29:0: 'CyclicTag.Results.fixed_8' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:30:0: 'CyclicTag.Results.fixed_9' depends on axioms: [propext, Quot.sound]
+info: CyclicTag/Audit.lean:32:0: 'CyclicTag.Holdouts.holdout_01' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:33:0: 'CyclicTag.Holdouts.holdout_02' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:34:0: 'CyclicTag.Holdouts.holdout_03' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:35:0: 'CyclicTag.Holdouts.holdout_04' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:36:0: 'CyclicTag.Holdouts.holdout_05' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:37:0: 'CyclicTag.Holdouts.holdout_06' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:38:0: 'CyclicTag.Holdouts.holdout_07' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:39:0: 'CyclicTag.Holdouts.holdout_08' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:40:0: 'CyclicTag.Holdouts.holdout_09' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:41:0: 'CyclicTag.Holdouts.holdout_10' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:42:0: 'CyclicTag.Holdouts.holdout_11' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:43:0: 'CyclicTag.Holdouts.holdout_12' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:44:0: 'CyclicTag.Holdouts.holdout_13' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:45:0: 'CyclicTag.Holdouts.holdout_14' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:46:0: 'CyclicTag.Holdouts.holdout_15' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:47:0: 'CyclicTag.Holdouts.holdout_16' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:48:0: 'CyclicTag.Holdouts.holdout_17' depends on axioms: [propext]
+info: CyclicTag/Audit.lean:49:0: 'CyclicTag.Holdouts.holdout_18' depends on axioms: [propext]
+Build completed successfully (82 jobs).
+PASS. Elapsed endpoint/audit build: 712.60 seconds.

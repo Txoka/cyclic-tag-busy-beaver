@@ -1,0 +1,109 @@
+{
+  "1": {
+    "total": 1,
+    "halt": 1,
+    "nonhalt": 0,
+    "exact_BBCT": 1,
+    "witnesses": [
+      [
+        ""
+      ]
+    ]
+  },
+  "2": {
+    "total": 3,
+    "halt": 2,
+    "nonhalt": 1,
+    "exact_BBCT": 2,
+    "witnesses": [
+      [
+        "0"
+      ]
+    ]
+  },
+  "3": {
+    "total": 9,
+    "halt": 6,
+    "nonhalt": 3,
+    "exact_BBCT": 3,
+    "witnesses": [
+      [
+        "00"
+      ]
+    ]
+  },
+  "4": {
+    "total": 27,
+    "halt": 17,
+    "nonhalt": 10,
+    "exact_BBCT": 4,
+    "witnesses": [
+      [
+        "000"
+      ]
+    ]
+  },
+  "5": {
+    "total": 81,
+    "halt": 55,
+    "nonhalt": 26,
+    "exact_BBCT": 7,
+    "witnesses": [
+      [
+        "010",
+        ""
+      ]
+    ]
+  },
+  "6": {
+    "total": 243,
+    "halt": 161,
+    "nonhalt": 82,
+    "exact_BBCT": 8,
+    "witnesses": [
+      [
+        "010",
+        "0"
+      ]
+    ]
+  },
+  "7": {
+    "total": 729,
+    "halt": 511,
+    "nonhalt": 218,
+    "exact_BBCT": 13,
+    "witnesses": [
+      [
+        "0110",
+        "",
+        ""
+      ]
+    ]
+  },
+  "8": {
+    "total": 2187,
+    "halt": 1537,
+    "nonhalt": 650,
+    "exact_BBCT": 28,
+    "witnesses": [
+      [
+        "101",
+        "10",
+        ""
+      ]
+    ]
+  },
+  "9": {
+    "total": 6561,
+    "halt": 4718,
+    "nonhalt": 1843,
+    "exact_BBCT": 717,
+    "witnesses": [
+      [
+        "1011",
+        "00",
+        ""
+      ]
+    ]
+  }
+}

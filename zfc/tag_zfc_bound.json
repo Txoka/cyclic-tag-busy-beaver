@@ -1,0 +1,9 @@
+{
+  "tag_alphabet": 2304,
+  "tag_total_output_symbols": 15701,
+  "initial_tag_symbols": 8,
+  "cyclic_initial_bits": 18432,
+  "cyclic_rule_count": 9216,
+  "cyclic_rule_bits": 36175104,
+  "zfc_unprovability_size_upper_bound": 36202752
+}
