@@ -71,5 +71,5 @@ lines += ['theorem fixed_9 : ExactFixedValue 9 717 :=',
           '#print axioms variable_10','#print axioms fixed_8','#print axioms fixed_9',
           'end CyclicTag.Results']
 (ROOT/'lean/CyclicTag/Results.lean').write_text('\n'.join(lines)+'\n')
-(ROOT/'lean/CyclicTag.lean').write_text('import CyclicTag.Results\nimport CyclicTag.Holdouts\nimport CyclicTag.ZFCBound\nimport CyclicTag.ZFCMachine\n')
+(ROOT/'lean/CyclicTag.lean').write_text('import CyclicTag.Results\nimport CyclicTag.Holdouts\nimport CyclicTag.ZFCBound\nimport CyclicTag.ZFCMachine\nimport CyclicTag.ProofRecords\n')
 print('Generated',len(modules),'exhaustive bound modules and 19 exact-value theorems')

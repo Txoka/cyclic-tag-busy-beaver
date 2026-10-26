@@ -194,3 +194,21 @@ and JSON discovery inputs are included. Python regeneration uses the scripts
 in tools/ and only the Python standard library. The earlier exploratory
 Python search is not needed to reproduce the formal proof and is outside
 its trusted boundary.
+
+## Composable execution checkpoints
+
+`RunRecord` stores start/end configurations, a step count, and a proved
+execution equality. `RunRecord.append` composes adjacent records using
+`run_add`; a balanced tree avoids a deep sequential proof. The exporter
+checks short closed runs in Lean and composes the resulting records.
+
+For a halter, the record reaches the nonempty penultimate configuration and
+checks its next step is empty. Because the CT empty state is absorbing, this
+excludes every earlier empty state. Cycles and delayed invariant entry use
+the same checkpoint records. `BoundRecord` then carries a checked upper-bound
+proof, and a separate proved checker matches these records to the exhaustive
+encoding. The typed final audit verifies `ExactValue N B` explicitly.
+
+The absorbing-state shortcut is specific to cyclic tags. Rule 110 halt-word
+occurrence is not absorbing, and its checker must exclude earlier occurrences
+separately.

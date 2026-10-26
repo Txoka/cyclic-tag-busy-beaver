@@ -1,3 +1,7 @@
+import CyclicTag.ProofRecords
+import CyclicTag.Found.Size10.Long41164.Proof
+import CyclicTag.Found.Size10.Long42352.Proof
+import CyclicTag.Found.Size4.Long43.Proof
 import CyclicTag.ZFCMachine
 import CyclicTag.ZFCBound
 import CyclicTag.Results
@@ -59,3 +63,11 @@ import CyclicTag.Holdouts
 #print axioms CyclicTag.ZFCQuotient.quotient_preserves_halting
 #print axioms CyclicTag.ZFCMachine.initial_preserved
 #print axioms CyclicTag.ZFCMachine.compiled_size
+
+#print axioms CyclicTag.RunRecord.append
+#print axioms CyclicTag.halt_after_last
+#print axioms CyclicTag.checkRecord_sound
+#print axioms CyclicTag.checkAllRecords_sound
+#print axioms CyclicTag.Found.Size10.Long41164.halts
+#print axioms CyclicTag.Found.Size10.Long42352.nonhalting
+#print axioms CyclicTag.Found.Size4.Long43.nonhalting

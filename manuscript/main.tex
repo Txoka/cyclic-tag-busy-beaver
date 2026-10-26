@@ -109,6 +109,15 @@ transition is checked, and a proved composition theorem identifies the endpoint
 with the corresponding run. This avoids repeated kernel expansion of earlier
 steps without trusting an external simulator.
 
+For longer searches, the optional finder exports short checked execution
+segments and joins them in a balanced tree using a proved run-composition
+rule. The absorbing empty state allows a nonempty penultimate configuration
+and an empty next state to certify first halting. Proof-carrying bound
+records are matched to descriptions by another proved exhaustive checker.
+This export path was tested on the 717-step halter, a 774-step cycle, delayed
+invariant entry, and complete small censuses. No larger exact value is
+claimed by those tests.
+
 The discovery tools use productive-one invariants, phase congruences,
 block morphisms, powers of words, backward exclusion of a finite bad set,
 one-token skeletons, and a three-rule zero-cycle invariant. These compile to

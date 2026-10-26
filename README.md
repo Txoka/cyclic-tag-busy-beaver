@@ -53,6 +53,7 @@ A successful build, not this README, is the verification result.
 - `Semantics.lean`: queue semantics, halting, nonhalting and finite cycles.
 - `Automata.lean`: finite graph inclusion certificates and invariant soundness.
 - `Checker.lean`: executable checker, explicit-path checks and soundness theorems.
+- `ProofRecords.lean`: composable run checkpoints and a proved proof-record checker for larger searches.
 - `Enumeration.lean`: encoding coverage and exhaustive-check soundness.
 - `Exact.lean`: witness checks and exact-value characterization.
 - `Generated/`: certificate literals and checks by `decide +kernel`.

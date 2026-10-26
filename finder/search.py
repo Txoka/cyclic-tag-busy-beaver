@@ -1,5 +1,5 @@
 """Resumable discovery. A finite cutoff never certifies nontermination."""
-import argparse,gc,json,math,signal,sqlite3,sys,time
+import argparse,json,math,signal,sqlite3,sys,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'discovery'),str(ROOT/'tools')]
@@ -69,7 +69,9 @@ def validate(row):
 def connect(path):
     db=sqlite3.connect(path);db.execute('PRAGMA journal_mode=WAL')
     db.execute('CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY,value TEXT NOT NULL)')
-    db.execute('CREATE TABLE IF NOT EXISTS cases (rank INTEGER PRIMARY KEY,kind TEXT NOT NULL,limit_steps INTEGER NOT NULL,row_json TEXT NOT NULL,invariant_json TEXT)')
+    db.execute('CREATE TABLE IF NOT EXISTS cases (rank INTEGER PRIMARY KEY,kind TEXT NOT NULL,limit_steps INTEGER NOT NULL,row_json TEXT NOT NULL,invariant_json TEXT,attempt INTEGER NOT NULL DEFAULT 0)')
+    if 'attempt' not in {r[1] for r in db.execute('PRAGMA table_info(cases)')}:
+        db.execute('ALTER TABLE cases ADD COLUMN attempt INTEGER NOT NULL DEFAULT 0')
     return db
 
 def summary(db,n):
@@ -83,8 +85,7 @@ def main():
     ap.add_argument('--case-seconds',type=float,default=3);ap.add_argument('--memory-mb',type=int,default=2048)
     ap.add_argument('--backward-cap',type=int,default=1000);ap.add_argument('--seconds',type=float,default=0);ap.add_argument('--cases',type=int,default=0)
     ap.add_argument('--retry-unresolved',action='store_true');ap.add_argument('--status',action='store_true');args=ap.parse_args()
-    if args.size<1 or args.size>30 or min(args.steps,args.max_queue,args.seen_bytes,args.backward_cap)<0:ap.error('invalid limits or size (1..30)')
-    if args.retry_unresolved and args.cases==0 and args.seconds==0:pass
+    if args.size<1 or args.size>30 or min(args.steps,args.max_queue,args.seen_bytes,args.backward_cap,args.memory_mb,args.case_seconds,args.seconds,args.cases)<0:ap.error('invalid limits or size (1..30)')
     args.db.parent.mkdir(parents=True,exist_ok=True);db=connect(args.db)
     previous=db.execute("SELECT value FROM metadata WHERE key='size'").fetchone()
     if previous and int(previous[0])!=args.size:ap.error('checkpoint belongs to a different size')
@@ -97,23 +98,27 @@ def main():
         resource.setrlimit(resource.RLIMIT_AS,(min(cap,hard) if hard>0 else cap,hard))
     def alarm(*_):raise TimeoutError('per-case time limit')
     signal.signal(signal.SIGALRM,alarm)
-    started=time.monotonic();attempted=0
-    ranks=(r[0] for r in db.execute("SELECT rank FROM cases WHERE kind='unresolved' ORDER BY rank").fetchall()) if args.retry_unresolved else range(3**args.size)
+    started=time.monotonic();attempted=0;attempt_order=db.execute('SELECT COALESCE(max(attempt),0) FROM cases').fetchone()[0]
+    ranks=(r[0] for r in db.execute("SELECT rank FROM cases WHERE kind='unresolved' ORDER BY attempt,rank").fetchall()) if args.retry_unresolved else range(3**args.size)
     try:
         for rank in ranks:
             w,p=decode(rank,args.size)
             if not p:continue
-            previous=db.execute('SELECT kind FROM cases WHERE rank=?',(rank,)).fetchone()
+            previous=db.execute('SELECT kind,limit_steps FROM cases WHERE rank=?',(rank,)).fetchone()
             if previous and (not args.retry_unresolved or previous[0]!='unresolved'):continue
             try:
                 if args.case_seconds:signal.setitimer(signal.ITIMER_REAL,args.case_seconds)
                 row={'W':w,'P':p,**discover(w,p,args.steps,args.max_queue,args.seen_bytes,args.backward_cap)}
                 invariant=validate(row)
+                row_json=json.dumps(row,separators=(',',':'));invariant_json=json.dumps(invariant,separators=(',',':')) if invariant else None
             except (AssertionError,ValueError,TimeoutError,MemoryError) as exc:
-                row={'W':w,'P':p,'kind':'unresolved','reason':'certificate_rejected','detail':str(exc)};invariant=None
+                reason='case_timeout' if isinstance(exc,TimeoutError) else 'memory_limit' if isinstance(exc,MemoryError) else 'certificate_rejected'
+                row={'W':w,'P':p,'kind':'unresolved','reason':reason,'detail':str(exc)};invariant=None
+                row_json=json.dumps(row,separators=(',',':'));invariant_json=None
             finally:signal.setitimer(signal.ITIMER_REAL,0)
             trap.cache_clear();morphism.cache_clear()
-            db.execute('INSERT OR REPLACE INTO cases VALUES (?,?,?,?,?)',(rank,row['kind'],args.steps,json.dumps(row,separators=(',',':')),json.dumps(invariant,separators=(',',':')) if invariant else None));db.commit();attempted+=1
+            attempt_order+=1
+            db.execute('INSERT OR REPLACE INTO cases (rank,kind,limit_steps,row_json,invariant_json,attempt) VALUES (?,?,?,?,?,?)',(rank,row['kind'],max(args.steps,previous[1] if previous else 0),row_json,invariant_json,attempt_order));db.commit();attempted+=1
             if attempted%100==0:print(json.dumps(summary(db,args.size)),flush=True)
             if args.cases and attempted>=args.cases or args.seconds and time.monotonic()-started>=args.seconds:break
     except KeyboardInterrupt:print('Stopped; completed cases are checkpointed.',flush=True)

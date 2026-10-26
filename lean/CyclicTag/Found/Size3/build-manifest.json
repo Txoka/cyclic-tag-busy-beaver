@@ -1,0 +1,71 @@
+{
+  "size": 3,
+  "resolved": 19,
+  "total": 19,
+  "discovery_complete": true,
+  "bound": 2,
+  "lean_verified": false,
+  "build_target": "CyclicTag.Found.Size3.Upper",
+  "stages": {
+    "headers": [
+      "CyclicTag.Found.Size3.Long18.Header",
+      "CyclicTag.Found.Size3.Long19.Header",
+      "CyclicTag.Found.Size3.Long21.Header",
+      "CyclicTag.Found.Size3.Long22.Header",
+      "CyclicTag.Found.Size3.Long7.Header"
+    ],
+    "states": [
+      "CyclicTag.Found.Size3.Long18.States0000",
+      "CyclicTag.Found.Size3.Long19.States0000",
+      "CyclicTag.Found.Size3.Long21.States0000",
+      "CyclicTag.Found.Size3.Long22.States0000",
+      "CyclicTag.Found.Size3.Long7.States0000"
+    ],
+    "segments": [
+      "CyclicTag.Found.Size3.Long18.Segments0000",
+      "CyclicTag.Found.Size3.Long19.Segments0000",
+      "CyclicTag.Found.Size3.Long21.Segments0000",
+      "CyclicTag.Found.Size3.Long22.Segments0000",
+      "CyclicTag.Found.Size3.Long7.Segments0000"
+    ],
+    "proofs": [
+      "CyclicTag.Found.Size3.Long18.Proof",
+      "CyclicTag.Found.Size3.Long19.Proof",
+      "CyclicTag.Found.Size3.Long21.Proof",
+      "CyclicTag.Found.Size3.Long22.Proof",
+      "CyclicTag.Found.Size3.Long7.Proof"
+    ],
+    "batches": [
+      "CyclicTag.Found.Size3.Batch000",
+      "CyclicTag.Found.Size3.Batch001",
+      "CyclicTag.Found.Size3.Batch002",
+      "CyclicTag.Found.Size3.Batch003",
+      "CyclicTag.Found.Size3.Batch004",
+      "CyclicTag.Found.Size3.Batch005",
+      "CyclicTag.Found.Size3.Batch006",
+      "CyclicTag.Found.Size3.Batch007",
+      "CyclicTag.Found.Size3.Batch008",
+      "CyclicTag.Found.Size3.Batch009",
+      "CyclicTag.Found.Size3.Batch010",
+      "CyclicTag.Found.Size3.Batch011",
+      "CyclicTag.Found.Size3.Batch012",
+      "CyclicTag.Found.Size3.Batch013",
+      "CyclicTag.Found.Size3.Batch014",
+      "CyclicTag.Found.Size3.Batch015",
+      "CyclicTag.Found.Size3.Batch016",
+      "CyclicTag.Found.Size3.Batch017",
+      "CyclicTag.Found.Size3.Batch018",
+      "CyclicTag.Found.Size3.Batch019",
+      "CyclicTag.Found.Size3.Batch020",
+      "CyclicTag.Found.Size3.Batch021",
+      "CyclicTag.Found.Size3.Batch022",
+      "CyclicTag.Found.Size3.Batch023",
+      "CyclicTag.Found.Size3.Batch024",
+      "CyclicTag.Found.Size3.Batch025",
+      "CyclicTag.Found.Size3.Batch026"
+    ],
+    "final": [
+      "CyclicTag.Found.Size3.Upper"
+    ]
+  }
+}
