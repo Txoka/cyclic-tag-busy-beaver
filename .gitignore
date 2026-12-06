@@ -1,12 +1,16 @@
-lean/.lake/
-**/__pycache__/
-*.pyc
-
+# Local verifier state
 .lake/
 runs/
 *.sqlite*
-**/__pycache__/
+__pycache__/
 *.pyc
 
+# Manuscript build output
+/manuscript/*.aux
+/manuscript/*.log
+/manuscript/*.out
+/manuscript/*.toc
+/manuscript/*.pdf
 
-lean/CyclicTag/FixedCensus/
+# Regenerated candidate proof sources
+/lean/CyclicTag/FixedCensus/
