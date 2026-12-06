@@ -48,8 +48,16 @@ verifies 19,674 of 19,683 raw descriptions. Nine unresolved descriptions
 reduce to six trajectories, so `F(10)` remains open. The published champion
 `1001_1_00` halts after 1,626,862 steps from `1`. It also witnesses the
 lower bound on `B(11)`, because that convention counts the starting bit
-toward size. Neither lower bound is an exact value or a new Lean theorem. The dash
-marks a value not covered by this artifact.
+toward size. This first-halt witness has been checked by the Lean kernel
+using the [fixed-input proof exporter](research/fixed-input-size-10/LEAN.md).
+Neither value is exact. The dash marks a value not covered by this artifact.
+
+To reproduce the checked lower-bound witness:
+
+```sh
+python3 -m finder.export_fixed_census --case 1001_1_00
+(cd lean && lake build CyclicTag.FixedCensus.Proofs)
+```
 
 ## Build the proofs
 
@@ -63,7 +71,9 @@ lake build CyclicTag.Audit CyclicTag.Holdouts
 ```
 
 The project has no external package dependencies. Generated certificate Lean
-sources are included, so Python is unnecessary for proof verification. The
+sources for the exact results above are included, so Python is unnecessary to
+verify those exact results. The fixed-input size-10 proof exporter above generates
+additional per-program proofs. The
 larger exhaustive checks use kernel reduction and can take substantial time.
 A successful build, not this README, is the verification result.
 
@@ -127,3 +137,4 @@ internal ZFC proof-syntax argument are **not** claimed as Lean theorems.
 Do not treat this conditional upper bound as the exact independence threshold.
 Rule 110 lives in the separate `Txoka/rule110-busy-beaver` repository.
 Python census percentages and novelty claims remain outside the formal scope.
+

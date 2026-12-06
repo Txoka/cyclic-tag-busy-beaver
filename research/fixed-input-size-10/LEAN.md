@@ -5,7 +5,7 @@ To have Lean independently prove an individual classification, export the
 certificate and build it with the pinned toolchain. From the repository root:
 
 ```sh
-python3 -m finder.export_fixed_census --case 10011_1_0 --case 1001_1_00
+python3 -m finder.export_fixed_census --case 1011_1_00 --case 1001_1_00
 (cd lean && lake build CyclicTag.FixedCensus.Proofs)
 ```
 
@@ -21,7 +21,9 @@ Generated files go to `lean/CyclicTag/FixedCensus` and are not source files.
 - Halt records prove the first halt time. Short runs use `exactCheck_sound`;
   long runs use the kernel-checked two-stack FIFO in `FastHalt.lean`. The
   separate `finder.export_fast_halt` CLI also accepts arbitrary cyclic-tag
-  programs and an explicit initial word and claimed halt time.
+  programs and an explicit initial word and claimed halt time. The kernel
+  checked the published `1001_1_00` witness at 1,626,862 steps; this
+  supplies a lower bound, not an upper bound.
 - Cycle records prove nonhalting from equality of an actual nonempty state
   (the word **and** phase) with a later state.
 - Step DFA certificates use the existing checker. A residue trap is compiled
