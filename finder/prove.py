@@ -1,0 +1,83 @@
+"""Generate and optionally kernel-check the proof target for a stated size."""
+import argparse
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+
+from .export_fixed_census import CENSUS, ROOT
+
+
+def command(module, *args):
+    subprocess.run([sys.executable, "-m", module, *map(str, args)], cwd=ROOT, check=True)
+
+
+def prove(a):
+    if a.size < 1:
+        raise ValueError("the size must be positive")
+    root = a.root.resolve()
+    build_targets = None
+    if a.db:
+        if a.mode != "variable" or root != ROOT or a.block or a.census:
+            raise ValueError("--db supports the variable-input finder at the repository root")
+        db = a.db.resolve()
+        with sqlite3.connect(db.as_uri() + "?mode=ro", uri=True) as conn:
+            size = conn.execute("SELECT value FROM metadata WHERE key='size'").fetchone()
+        if size is None or int(size[0]) != a.size:
+            raise ValueError("the finder database size does not match --size")
+        command("finder.export_lean", "--db", db)
+        manifest = root / f"lean/CyclicTag/Found/Size{a.size}/build-manifest.json"
+        m = json.loads(manifest.read_text())
+        target = m["build_target"]
+        outcome = "exact" if m["discovery_complete"] else "partial"
+        counts = {"certified": m["resolved"], "unresolved": m["total"] - m["resolved"]}
+    elif a.mode == "fixed" and a.size == 10:
+        census = a.census.resolve() if a.census else CENSUS
+        args = ["--root", root, "--census", census]
+        command("finder.export_fixed_census", *args, "--batch-size", 48)
+        command("finder.export_fixed_aggregate", *args,
+                *(part for b in a.block for part in ("--block", b)))
+        manifest = root / "lean/CyclicTag/FixedCensus/manifest.json"
+        m = json.loads(manifest.read_text())
+        target = "CyclicTag.FixedCensus.Aggregate.Census"
+        if a.block:
+            build_targets = [f"CyclicTag.FixedCensus.Aggregate.Block{i:03d}" for i in a.block]
+        outcome = "partial" if m["open"] else "coverage_only"
+        counts = {"certified": len(m["cases"]), "unresolved": len(m["open"])}
+    elif ((a.mode == "fixed" and a.size <= 9) or (a.mode == "variable" and a.size <= 10)) \
+            and not a.block and not a.census:
+        target = "CyclicTag.Results"
+        outcome = "existing_exact"
+        counts = {"theorem": f"CyclicTag.Results.{a.mode}_{a.size}"}
+    else:
+        raise ValueError("no supplied proof input for this mode/size; use a matching variable-input --db or the fixed size-10 archive")
+
+    build_targets = build_targets or [target]
+    if a.build:
+        subprocess.run(["lake", "build", *build_targets], cwd=root / "lean", check=True)
+    print(json.dumps({"size": a.size, "mode": a.mode, "proof_scope": outcome,
+                      "lean_built_this_run": a.build, "build_targets": build_targets,
+                      "full_aggregate_requested": not bool(a.block), **counts}, indent=2))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--size", type=int, required=True)
+    parser.add_argument("--mode", choices=["fixed", "variable"], default="fixed")
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--census", type=Path)
+    parser.add_argument("--db", type=Path)
+    parser.add_argument("--block", action="append", type=int, default=[])
+    parser.add_argument("--build", action="store_true", help="run the Lean kernel build")
+    a = parser.parse_args()
+    if any(b < 0 or b >= 81 for b in a.block):
+        parser.error("--block must be in [0,80]")
+    try:
+        prove(a)
+    except (ValueError, sqlite3.Error) as e:
+        parser.error(str(e))
+
+
+if __name__ == "__main__":
+    main()

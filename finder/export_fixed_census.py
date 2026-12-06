@@ -285,13 +285,15 @@ def export(args):
         by_kind[row[1]].append(row)
     modules, names = [], {}
     for kind, group in sorted(by_kind.items()):
-        for no, start in enumerate(range(0, len(group), args.batch_size)):
+        max_per_kind = {"pass_dfa": 1, "factors": 1, "step_dfa": 8}
+        batch = min(args.batch_size, max_per_kind.get(kind, args.batch_size))
+        for no, start in enumerate(range(0, len(group), batch)):
             module = f"{kind.replace('_', ' ').title().replace(' ', '')}{no:03d}"
             imports = [BASE]
             lines = []
-            for code, k, data in group[start:start + args.batch_size]:
+            for code, k, data in group[start:start + batch]:
                 nm = stem(code)
-                names[code] = {"kind": k, "theorem": MODULE + "." + nm}
+                names[code] = {"kind": k, "theorem": MODULE + "." + nm, "module": MODULE + "." + module}
                 lines.append(f"-- {code}")
                 if k == "halt" and data[0] > args.checkpoint:
                     long = MODULE + ".Long" + str(rank(code))
