@@ -17,25 +17,39 @@ See [FINDER.md](FINDER.md) for checkpointed search, resource limits, resuming
 survivors, and export to new Lean proofs. The search-to-Lean round trip has
 been tested at size five; discovery alone never marks a new value formally proved.
 
-## Claims
+## Numerical results
 
-Variable initial word, size `|W| + number of rules + total production bits`:
+- **Fixed input `F`:** the initial word is `1`. Size is the number of rules
+  plus the total number of bits in their productions.
+- **Variable input `B`:** size also includes the length of the initial word.
 
-`B(1..10) = 0, 1, 2, 4, 6, 9, 12, 16, 36, 717`.
+| Size | Fixed input `F` | Variable input `B` |
+|---:|---:|---:|
+| 1 | 1 | 0 |
+| 2 | 2 | 1 |
+| 3 | 3 | 2 |
+| 4 | 4 | 4 |
+| 5 | 7 | 6 |
+| 6 | 8 | 9 |
+| 7 | 13 | 12 |
+| 8 | 28 | 16 |
+| 9 | 717 | 36 |
+| 10 | ≥ 1,626,862 | 717 |
+| 11 | — | ≥ 1,626,862 |
 
-Fixed initial word `1`, size `number of rules + total production bits`:
-
-`F(1..9) = 1, 2, 3, 4, 7, 8, 13, 28, 717`.
-
-The exact statements are `CyclicTag.Results.variable_1` through `variable_10`
-and `fixed_1` through `fixed_9`. Each includes a universal first-halting-time
-upper bound and a witness attaining it. Published champions are credited in
-the manuscript. Novelty and priority require independent community review.
+Numeric entries without `≥` are exact Lean theorems: `CyclicTag.Results.fixed_1`
+through `fixed_9` and `variable_1` through `variable_10`. Each includes a
+universal first-halting-time upper bound and a witness attaining it.
+Published champions are credited in the manuscript. Novelty and priority
+require independent community review.
 
 The [fixed-input size-10 computational census](research/fixed-input-size-10/README.md)
 verifies 19,674 of 19,683 raw descriptions. Nine unresolved descriptions
-reduce to six trajectories. The 1,626,862-step witness gives a lower bound;
-no exact size-10 value or new Lean theorem is claimed.
+reduce to six trajectories, so `F(10)` remains open. The published champion
+`1001_1_00` halts after 1,626,862 steps from `1`. It also witnesses the
+lower bound on `B(11)`, because that convention counts the starting bit
+toward size. Neither lower bound is an exact value or a new Lean theorem. The dash
+marks a value not covered by this artifact.
 
 ## Build the proofs
 
