@@ -6,7 +6,7 @@
 \newtheorem{lemma}{Lemma}
 \title{Finite certificates for small cyclic-tag Busy Beaver values}
 \author{Asier Cabello}
-\date{26 October 2026\\Draft for independent review}
+\date{6 December 2026\\Draft for independent review}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -15,8 +15,9 @@ systems. Nontermination certificates are finite cycles or inductive regular
 languages, checked by a formally proved Lean checker. The framework checks
 exact values through size ten when the initial word is included in the size,
 and through size nine for the fixed initial word \(1\). In particular, the
-upper bounds at fixed-input sizes eight and nine match the previously
-published lower bounds \(28\) and \(717\). The artifact separates untrusted
+upper bounds at fixed-input sizes eight and nine match the
+previously reported values \(28\) and \(717\). A separate Lean theorem
+classifies all but nine descriptions at fixed-input size ten. The artifact separates untrusted
 certificate discovery from kernel-checked semantics, soundness, enumeration,
 and numerical endpoint theorems. Priority and independent reproduction remain
 subject to community review.
@@ -59,7 +60,7 @@ Size &1&2&3&4&5&6&7&8&9&10\\
 \end{tabular}
 \end{center}
 \begin{theorem}
-For the semantics and size conventions above, all entries in the table are
+For the semantics and size conventions above, all numerical entries in the table are
 exact.\end{theorem}
 \begin{proof}
 The Lean endpoint theorems combine exhaustive checked upper bounds with
@@ -76,6 +77,19 @@ a reusable formally checked certificate framework, not new champions.
 A separate table maps one public size-eight holdout and seventeen size-nine
 holdouts to nontermination certificates. No claim of priority over private or
 unindexed work is made.
+
+\paragraph{Fixed-input size ten.}
+Lean verifies a first-halting witness of \(1{,}626{,}862\) steps for
+\((1001,1,00)\) from \(1\), and a matching upper bound outside nine
+explicit exceptions. The partial census verifies \(19{,}674\) of
+\(19{,}683\) raw descriptions. This proves a lower bound for \(F(10)\)
+and, since the initial word costs one additional bit, for \(B(11)\).
+Two independent simulators replayed all nine exceptions through
+\(10{,}100{,}000{,}000\) steps without a halt. Together with the partial
+census, this bounded computational result implies that \(F(10)\) is
+either \(1{,}626{,}862\) or at least \(10{,}100{,}000{,}001\); it does not
+prove nontermination of any exception, and it is not itself a Lean theorem.
+The underlying six trajectories remain open.
 
 \section{Reusable certificates}
 Let \(A_i\) be a regular language of queues for each phase \(i\).
@@ -147,7 +161,7 @@ The standard logical axioms reported by Lean are recorded in the audit log.
 
 \section{Artifact and limitations}
 The artifact pins Lean 4.35.0 and uses only Lean's bundled libraries.
-Generated Lean certificate literals are part of the source release.
+Generated Lean certificate literals for the small exact results are retained in the artifact.
 Consequently, rebuilding the formal results does not require trusting or
 running Python. The JSON registry has 2,787 automaton invariants. All
 86,526 variable-input descriptions through size ten are covered by certificate
@@ -162,7 +176,7 @@ Independent reproduction and a review of prior community work are needed
 before a record claim or final submission.
 
 AI assistance was used for computation, software, proof development, and
-drafting. Code is released under MIT; the paper and original data under CC BY 4.0.
+drafting. The repository license notice specifies the scope of the MIT and CC BY 4.0 grants.
 Acknowledgements and final claim approval remain the responsibility of the
 submitter.
 

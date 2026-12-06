@@ -31,7 +31,7 @@ that size and supplies a witness that attains the bound.
 | 10 | ≥ 1,626,862 | 717 |
 | 11 | — | ≥ 1,626,862 |
 
-The [theorem index](THEOREM_INDEX.md) gives the winning programs and
+The [theorem index](docs/THEOREM_INDEX.md) gives the winning programs and
 `CyclicTag.Results.fixed_1` through `fixed_9` and `variable_1` through
 `variable_10`. A dash means no value is covered here.
 
@@ -75,6 +75,16 @@ descriptions of **exactly** its stated size.
 
 ## Reproduce the results
 
+The shared interface in both Busy Beaver repositories is:
+
+```sh
+python3 tools/reproduce.py test
+python3 tools/reproduce.py core
+python3 tools/reproduce.py census --size 10
+```
+
+See the [documentation index](docs/README.md) for proof scope and archived build receipts.
+
 Use the official Lean toolchain pinned in [lean/lean-toolchain](lean/lean-toolchain)
 (4.35.0), with `lake` on your `PATH`. The Lean project has no external Lean
 package dependencies.
@@ -98,6 +108,8 @@ Generate the proof source and build the aggregate theorem with Python 3 and
 Lean. Allow substantial time for the full check.
 
 ```sh
+python3 tools/reproduce.py census --size 10 --build
+# Equivalent model-specific command:
 python3 -m finder.prove --mode fixed --size 10 --build
 ```
 
@@ -108,7 +120,7 @@ no Python generation, and explains how to locate per-description theorems.
 
 To reproduce the separate bounded simulation, follow the
 [10.1-billion-step replay instructions](research/fixed-input-size-10/replay-10b/README.md).
-The [finder guide](FINDER.md) documents checkpointed discovery for further
+The [finder guide](docs/FINDER.md) documents checkpointed discovery for further
 sizes; a timeout, resource ceiling, or failed proof search is always
 unresolved.
 
@@ -128,7 +140,7 @@ unresolved.
    on all relevant halters with an attaining individual witness. With
    exceptions, this gives only a partial theorem and a lower bound.
 
-See [Proof methods](PROOF_METHODS.md) for invariant discovery and the
+See [Proof methods](docs/PROOF_METHODS.md) for invariant discovery and the
 [Lean sources](lean/CyclicTag) for formal statements. Python generates
 candidate data; its correctness is not assumed. The proof paths use
 Lean kernel checking, not `native_decide`, `sorry`, or custom axioms.
@@ -137,24 +149,25 @@ The exact endpoints and fixed-input aggregate report only `propext` and
 
 ## Repository layout
 
-| Path | Contents |
+| Path | Purpose |
 |---|---|
-| [`lean/`](lean) | Semantics, sound checkers, theorem endpoints and audits |
-| [`data/`](data) | Certificate data and exact-size indexes |
-| [`research/`](research) | Fixed-input size-10 census, Lean source archives and bounded replay |
-| [`tools/`](tools) | Certificate processing and exact-result regeneration |
-| [`finder/`](finder) | Checkpointed Python search and proof generation |
-| [`discovery/`](discovery) | Additional discovery and verification experiments |
-| [`tests/`](tests) | Finder regression tests |
-| [`manuscript/`](manuscript) | Paper source |
-| [`zfc/`](zfc) | Conditional ZFC compilation construction and checks |
+| [`lean/`](lean) | Queue semantics, certificate checkers and Lean theorem endpoints |
+| [`data/`](data/README.md) | Archived descriptions and certificate inputs |
+| [`docs/`](docs/README.md) | Proof guides, attribution and release checklist |
+| [`research/`](research/README.md) | Fixed-input size-10 census, partial Lean proof and bounded replay |
+| [`tools/`](tools/README.md) | Shared reproduction command and model-specific proof tools |
+| [`tests/`](tests/README.md) | Computational regression suite |
+| [`manuscript/`](manuscript/main.tex) | Draft paper and references |
+| [`zfc/`](zfc/README.md) | Conditional compilation argument and its verification limits |
+| [`finder/`](finder) | Cyclic-tag Python package for checkpointed search and export |
+| [`discovery/`](discovery) | Cyclic-tag discovery and verification scripts |
 
 ## Limitations and publication status
 
 - Nine fixed-input size-10 descriptions remain unclassified. The variable
   size-11 statement is a lower bound only. Survival through any finite step
   budget is not proof of nontermination.
-- [Certificate census totals](CENSUS.md) for the older variable-input search
+- [Certificate census totals](docs/CENSUS.md) for the older variable-input search
   are Python-derived review data, not separate Lean cardinality theorems.
   The corresponding exhaustive numerical bounds are Lean theorems.
 - The [ZFC construction](zfc/README.md) gives a **conditional upper size of
@@ -164,8 +177,8 @@ The exact endpoints and fixed-input aggregate report only `propext` and
   the full K215 → tag → cyclic-tag halting equivalence or the internal ZFC
   proof-syntax argument. This is not an exact independence threshold.
 - This is a private draft for independent review, not a journal submission
-  or community record submission. See [Related work](RELATED_WORK.md) for
-  attribution and the [review checklist](REVIEW_CHECKLIST.md) for remaining
+  or community record submission. See [Related work](docs/RELATED_WORK.md) for
+  attribution and the [release checklist](docs/RELEASE_CHECKLIST.md) for remaining
   work. No priority claim is made. Read a successful build, not a README
   claim, as the verification result.
 
