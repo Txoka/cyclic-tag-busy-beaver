@@ -7,3 +7,6 @@ runs/
 *.sqlite*
 **/__pycache__/
 *.pyc
+
+
+lean/CyclicTag/FixedCensus/
