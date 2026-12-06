@@ -1,29 +1,23 @@
-# Cyclic-tag proof artifact
+# Cyclic-tag Busy Beaver
 
-Private research repository, 26 October 2026. Not submitted to a journal or community record process.
+## Overview
 
-## Verified build status
+How long can a small cyclic-tag program run before it halts? This repository
+pairs exhaustive search with Lean proofs that bound the first halting time
+of **every** program at a given size, not just the largest observed halter.
+Cyclic tag is a compact queue model of computation. It also appears in
+[Matthew Cook's proof of Rule 110 universality (2004)](https://www.complex-systems.com/abstracts/v15_i01_a01/).
+The companion [Rule 110 Busy Beaver repository](https://github.com/Txoka/rule110-busy-beaver)
+studies the cellular automaton directly, with different size and halting
+conventions. The two tables are not interchangeable.
 
-The complete Lean build and axiom audit passed on 2026-10-26. All nineteen
-exact-value theorems and eighteen explicit holdout nontermination theorems
-were checked. The reported axioms are only `propext` and `Quot.sound`; the
-holdout theorems use only `propext`. See BUILD_LOG.txt and
-INVARIANT_BUILD_LOG.txt. The final endpoint/audit build took 713 seconds;
-invariant compilation is additional. Runtime depends on hardware.
+## Results and verification status
 
-## Search beyond size ten
+Numbers in the table are **exact Lean theorems** unless marked with a lower
+bound. An exact theorem proves an upper bound on all first halting times at
+that size and supplies a witness that attains the bound.
 
-See [FINDER.md](FINDER.md) for checkpointed search, resource limits, resuming
-survivors, and export to new Lean proofs. The search-to-Lean round trip has
-been tested at size five; discovery alone never marks a new value formally proved.
-
-## Numerical results
-
-- **Fixed input `F`:** the initial word is `1`. Size is the number of rules
-  plus the total number of bits in their productions.
-- **Variable input `B`:** size also includes the length of the initial word.
-
-| Size | Fixed input `F` | Variable input `B` |
+| Size | Fixed initial word `F` | Variable initial word `B` |
 |---:|---:|---:|
 | 1 | 1 | 0 |
 | 2 | 2 | 1 |
@@ -37,106 +31,152 @@ been tested at size five; discovery alone never marks a new value formally prove
 | 10 | ≥ 1,626,862 | 717 |
 | 11 | — | ≥ 1,626,862 |
 
-Numeric entries without `≥` are exact Lean theorems: `CyclicTag.Results.fixed_1`
-through `fixed_9` and `variable_1` through `variable_10`. Each includes a
-universal first-halting-time upper bound and a witness attaining it.
-Published champions are credited in the manuscript. Novelty and priority
-require independent community review.
+The [theorem index](THEOREM_INDEX.md) gives the winning programs and
+`CyclicTag.Results.fixed_1` through `fixed_9` and `variable_1` through
+`variable_10`. A dash means no value is covered here.
 
-The [fixed-input size-10 computational census](research/fixed-input-size-10/README.md)
-verifies 19,674 of 19,683 raw descriptions. The [Lean coverage theorem](research/fixed-input-size-10/LEAN_CENSUS.md)
-kernel-checks those 19,674 classifications and the bound on their halters.
-The nine unresolved descriptions reduce to six trajectories, so `F(10)`
-remains open. The published champion
-`1001_1_00` halts after 1,626,862 steps from `1`. It also witnesses the
-lower bound on `B(11)`, because that convention counts the starting bit
-toward size. This first-halt witness has been checked by the Lean kernel
-using the [fixed-input proof exporter](research/fixed-input-size-10/LEAN.md).
-Neither value is exact. The dash marks a value not covered by this artifact.
+**Fixed-input size 10 is open.** Lean verified 19,674 of the 19,683 raw
+descriptions: 14,368 halters and 5,306 nonhalters. The
+[partial census theorem](research/fixed-input-size-10/LEAN_CENSUS.md)
+proves that any halter outside nine explicit exceptions first halts by step
+1,626,862. The [Lean receipt](research/fixed-input-size-10/LEAN_RECEIPT.json)
+records all 81 coverage shards and the axiom audit. The known community
+champion `1001_1_00` from `1` was independently checked in Lean to first halt
+at step 1,626,862. Its variable-input size is 11, so it proves both displayed
+lower bounds, not either exact value.
 
-To reproduce the checked lower-bound witness:
+The nine unresolved descriptions represent six distinct trajectories.
+[Two independent bounded replays](research/fixed-input-size-10/replay-10b/README.md)
+ran all **nine** descriptions to **10,100,000,000 steps** with nonempty
+queues, agreeing on every final queue length. Combined with the checked
+partial census, this gives a computational dichotomy: either `F(10)` is
+1,626,862 or it is at least 10,100,000,001. It does **not** establish that any
+of the nine runs never halts, and the 10.1-billion-step replay is not a Lean
+theorem. The dichotomy does not apply to the variable-input size 11 census.
+
+## Model and size convention
+
+A program is a nonempty ordered list of binary production words, which may
+be empty. The state is a binary FIFO queue and a production index, initially
+zero. One step removes the first bit, appends the active production only
+if the removed bit was `1`, then advances the index cyclically whether or
+not anything was appended. Halting means an empty queue, including at step
+zero if the initial word is empty.
+
+- **Fixed input `F(n)`:** start from `1`. Size is the number of productions
+  plus their total bit length. The initial word is not charged.
+- **Variable input `B(N)`:** the initial word is part of the description,
+  and its length is added to the same size formula.
+
+Underscores delimit productions: `1001_1_00` is the ordered list
+`[1001, 1, 00]`, of fixed size `3 + 7 = 10`. Empty productions count
+toward size. Each function maximizes the first halting time over halting
+descriptions of **exactly** its stated size.
+
+## Reproduce the results
+
+Use the official Lean toolchain pinned in [lean/lean-toolchain](lean/lean-toolchain)
+(4.35.0), with `lake` on your `PATH`. The Lean project has no external Lean
+package dependencies.
+
+### Exact results and audits
+
+From the repository root:
 
 ```sh
-python3 -m finder.export_fixed_census --case 1001_1_00
-(cd lean && lake build CyclicTag.FixedCensus.Proofs)
+(cd lean && lake build CyclicTag.Results CyclicTag.Holdouts CyclicTag.Audit)
 ```
 
-## Build the proofs
+The exact-size Lean inputs are shipped as source; this path does not need
+Python. `CyclicTag.Holdouts` includes eighteen individually checked
+nontermination theorems. See [BUILD_LOG.txt](BUILD_LOG.txt) and
+[INVARIANT_BUILD_LOG.txt](INVARIANT_BUILD_LOG.txt) for the audited build.
 
-Install the official Lean toolchain specified by `lean/lean-toolchain`
-(Lean 4.35.0). With `lake` on PATH:
+### Fixed-input size-10 partial census
 
-```
-cd lean
-lake build
-lake build CyclicTag.Audit CyclicTag.Holdouts
-```
+Generate the proof source and build the aggregate theorem with Python 3 and
+Lean. Allow substantial time for the full check.
 
-The project has no external package dependencies. Generated certificate Lean
-sources for the exact results above are included, so Python is unnecessary to
-verify those exact results. The fixed-input size-10 proof exporter above generates
-additional per-program proofs. The
-larger exhaustive checks use kernel reduction and can take substantial time.
-A successful build, not this README, is the verification result.
-
-## Trusted proof boundary
-
-- `Semantics.lean`: queue semantics, halting, nonhalting and finite cycles.
-- `Automata.lean`: finite graph inclusion certificates and invariant soundness.
-- `Checker.lean`: executable checker, explicit-path checks and soundness theorems.
-- `ProofRecords.lean`: composable run checkpoints and a proved proof-record checker for larger searches.
-- `Enumeration.lean`: encoding coverage and exhaustive-check soundness.
-- `Exact.lean`: witness checks and exact-value characterization.
-- `Generated/`: certificate literals and checks by `decide +kernel`.
-- `Results.lean`: nineteen numerical endpoint theorems.
-- `Holdouts.lean`: eighteen explicit nontermination theorems.
-- `Audit.lean`: axiom reports for checker and endpoints.
-
-No `sorry`, custom axioms, or `native_decide` are used. Python discovery and
-compilation are untrusted: their outputs must pass the proved Lean checker.
-This does not prove the original Python implementation correct as software.
-
-## Optional regeneration
-
-Run from the artifact root with Python 3 (standard library only):
-
-```
-python3 tools/compile_certificates.py
-python3 tools/generate_lean.py
-python3 tools/generate_tables.py
-python3 tools/generate_results.py
-python3 tools/generate_holdouts.py
+```sh
+python3 -m finder.prove --mode fixed --size 10 --build
 ```
 
-`data/discovery/` preserves input certificates. `data/registry.json` contains
-2,787 DFA invariants; `data/machines.json` maps all descriptions through size
-ten to certificates. The separate community-holdout CSV is a review aid.
-`PROOF_METHODS.md` explains reusable discovery methods. Its prose is explanatory;
-the formal invariant theorem and checked certificates establish the results.
+Add `--block 0` for one coverage shard; omit `--build` for source generation
+only. The [census verification guide](research/fixed-input-size-10/LEAN_CENSUS.md)
+also gives a verification route using the archived Lean source bundles, with
+no Python generation, and explains how to locate per-description theorems.
 
-## Publication contents and remaining decisions
+To reproduce the separate bounded simulation, follow the
+[10.1-billion-step replay instructions](research/fixed-input-size-10/replay-10b/README.md).
+The [finder guide](FINDER.md) documents checkpointed discovery for further
+sizes; a timeout, resource ceiling, or failed proof search is always
+unresolved.
 
-`manuscript/main.tex` is the paper source; open its folder in Codex for the
-built-in compiled preview. `REVIEW_CHECKLIST.md` describes release preparation.
-The author is Asier Cabello, with no affiliation. Code is MIT licensed; the
-paper and original data are CC BY 4.0 (see LICENSE.md). The author must review
-the AI-assisted claims and approve submission.
+## How the proofs work
 
-## ZFC bound
+1. **Check individual behavior.** A halting certificate gives reproducible
+   finite run segments; Lean checks the queue and phase at their boundaries,
+   rules out an earlier halt, and composes the segments. Exact cycles or
+   inductive invariants, such as a finite automaton language closed under
+   the transition, establish nonhalting.
+2. **Check exhaustive coverage.** For the exact results, Lean connects an
+   exhaustive encoding to the executable certificate checker. The separate
+   fixed-size-10 checker decodes every description and checks the
+   corresponding per-program proof record or its membership in the explicit
+   exception list.
+3. **Prove the numerical endpoint.** Combine coverage and a checked bound
+   on all relevant halters with an attaining individual witness. With
+   exceptions, this gives only a partial theorem and a lower bound.
 
-The conditional upper size is **36,202,752**, for our variable-input
-convention. `zfc/` preserves the pinned K215 transition table, Cook-compiler
-construction, quotient certificate, finite verifier and derivations. The
-generic tag-quotient simulation, the concrete 3,270-symbol homomorphism,
-and one-hot encoding sizes are proved in Lean. `CyclicTag.ZFCMachine` defines
-the actual compiled word/program and proves their exact size is 36,202,752.
-The compressed expanded machine is `zfc/ct_zfc_machine.json.gz`; recreate it
-with `python3 zfc/export_machine.py`. These size and quotient proofs do not
-establish the remaining compiler halting equivalence.
+See [Proof methods](PROOF_METHODS.md) for invariant discovery and the
+[Lean sources](lean/CyclicTag) for formal statements. Python generates
+candidate data; its correctness is not assumed. The proof paths use
+Lean kernel checking, not `native_decide`, `sorry`, or custom axioms.
+The exact endpoints and fixed-input aggregate report only `propext` and
+`Quot.sound`.
 
-The entire K215 → tag → cyclic-tag halting-preservation chain and the
-internal ZFC proof-syntax argument are **not** claimed as Lean theorems.
-Do not treat this conditional upper bound as the exact independence threshold.
-Rule 110 lives in the separate `Txoka/rule110-busy-beaver` repository.
-Python census percentages and novelty claims remain outside the formal scope.
+## Repository layout
 
+| Path | Contents |
+|---|---|
+| [`lean/`](lean) | Semantics, sound checkers, theorem endpoints and audits |
+| [`data/`](data) | Certificate data and exact-size indexes |
+| [`research/`](research) | Fixed-input size-10 census, Lean source archives and bounded replay |
+| [`tools/`](tools) | Certificate processing and exact-result regeneration |
+| [`finder/`](finder) | Checkpointed Python search and proof generation |
+| [`discovery/`](discovery) | Additional discovery and verification experiments |
+| [`tests/`](tests) | Finder regression tests |
+| [`manuscript/`](manuscript) | Paper source |
+| [`zfc/`](zfc) | Conditional ZFC compilation construction and checks |
+
+## Limitations and publication status
+
+- Nine fixed-input size-10 descriptions remain unclassified. The variable
+  size-11 statement is a lower bound only. Survival through any finite step
+  budget is not proof of nontermination.
+- [Certificate census totals](CENSUS.md) for the older variable-input search
+  are Python-derived review data, not separate Lean cardinality theorems.
+  The corresponding exhaustive numerical bounds are Lean theorems.
+- The [ZFC construction](zfc/README.md) gives a **conditional upper size of
+  36,202,752** in the variable-input convention. Lean proves the generic
+  tag-quotient simulation, the concrete 3,270-symbol homomorphism, and the
+  size of the actual compiled cyclic-tag description. It does **not** prove
+  the full K215 → tag → cyclic-tag halting equivalence or the internal ZFC
+  proof-syntax argument. This is not an exact independence threshold.
+- This is a private draft for independent review, not a journal submission
+  or community record submission. See [Related work](RELATED_WORK.md) for
+  attribution and the [review checklist](REVIEW_CHECKLIST.md) for remaining
+  work. No priority claim is made. Read a successful build, not a README
+  claim, as the verification result.
+
+## Citation and license
+
+Cite Asier Cabello, *Finite certificates for small cyclic-tag Busy Beaver
+values* (2026), using [CITATION.cff](CITATION.cff) and the
+[manuscript](manuscript/main.tex). Credit prior community champions separately.
+
+[LICENSE.md](LICENSE.md) grants MIT for the Lean and Python code in
+`lean/` and `tools/`, and CC BY 4.0 for the manuscript, original
+documentation and original certificate/data contributions. The grant does
+not explicitly cover code elsewhere, including the C++ replay sources;
+clarify that scope before redistribution.

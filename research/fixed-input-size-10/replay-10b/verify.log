@@ -1,0 +1,2 @@
+Both implementations agree for all nine descriptions at 10,100,000,000.
+Independent scalar pass matched Python deque for 19683 inputs at 512.
