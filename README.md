@@ -32,6 +32,11 @@ and `fixed_1` through `fixed_9`. Each includes a universal first-halting-time
 upper bound and a witness attaining it. Published champions are credited in
 the manuscript. Novelty and priority require independent community review.
 
+The [fixed-input size-10 computational census](research/fixed-input-size-10/README.md)
+verifies 19,674 of 19,683 raw descriptions. Nine unresolved descriptions
+reduce to six trajectories. The 1,626,862-step witness gives a lower bound;
+no exact size-10 value or new Lean theorem is claimed.
+
 ## Build the proofs
 
 Install the official Lean toolchain specified by `lean/lean-toolchain`
