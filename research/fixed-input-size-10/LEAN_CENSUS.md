@@ -5,11 +5,15 @@ value at size 10. The initial data word is `1`. Generated source includes proof-
 classifications. The aggregate target explicitly excludes the nine open
 programs (six distinct remaining trajectories).
 
-**Initial build receipt is incomplete.** At source publication, a fresh
-Lean 4.35.0 build had checked 17,508 individual classifications in its
-leaf modules and eight inclusive coverage shards. The complete aggregate
-target had not finished. A generated record is not a checked theorem until
-its Lean module builds.
+**Kernel verification complete for the partial census.** Lean 4.35.0
+checked all 19,674 individual proofs (14,368 halters and 5,306
+nonhalters), all 81 coverage shards, and both aggregate theorems below.
+The [verification receipt](LEAN_RECEIPT.json) records the source archive
+hashes and the axiom audit: only `propext` and `Quot.sound`. The local
+verification reused the previously kernel-checked champion through a
+separate Lean proof of the identical first-halt statement; the published
+source bundle can rebuild that witness from its checkpoint data. The nine
+exceptions are unchanged.
 
 The theorem entry points are:
 

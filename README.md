@@ -44,8 +44,10 @@ Published champions are credited in the manuscript. Novelty and priority
 require independent community review.
 
 The [fixed-input size-10 computational census](research/fixed-input-size-10/README.md)
-verifies 19,674 of 19,683 raw descriptions. Nine unresolved descriptions
-reduce to six trajectories, so `F(10)` remains open. The published champion
+verifies 19,674 of 19,683 raw descriptions. The [Lean coverage theorem](research/fixed-input-size-10/LEAN_CENSUS.md)
+kernel-checks those 19,674 classifications and the bound on their halters.
+The nine unresolved descriptions reduce to six trajectories, so `F(10)`
+remains open. The published champion
 `1001_1_00` halts after 1,626,862 steps from `1`. It also witnesses the
 lower bound on `B(11)`, because that convention counts the starting bit
 toward size. This first-halt witness has been checked by the Lean kernel
