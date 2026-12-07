@@ -6,20 +6,19 @@
 \newtheorem{lemma}{Lemma}
 \title{Finite certificates for small cyclic-tag Busy Beaver values}
 \author{Asier Cabello}
-\date{6 December 2026\\Draft for independent review}
+\date{7 December 2026\\Draft for independent review}
 \begin{document}
 \maketitle
 \begin{abstract}
 We give a certificate framework for exhaustive computations in binary cyclic tag
 systems. Nontermination certificates are finite cycles or inductive regular
 languages, checked by a formally proved Lean checker. The framework checks
-exact values through size ten when the initial word is included in the size,
-and through size nine for the fixed initial word \(1\). In particular, the
-upper bounds at fixed-input sizes eight and nine match the
-previously reported values \(28\) and \(717\). A separate Lean theorem
-classifies all but nine descriptions at fixed-input size ten. The artifact separates untrusted
-certificate discovery from kernel-checked semantics, soundness, enumeration,
-and numerical endpoint theorems. Priority and independent reproduction remain
+exact values through size ten under both size conventions. For the fixed initial
+word \(1\), the upper bounds at sizes eight, nine and ten match the previously
+reported halting times \(28\), \(717\) and \(1{,}626{,}862\).
+Five finite tables of protected factors settle the nine exceptions to the
+earlier size-ten census. Lean checks certificate soundness, coverage and the
+numerical endpoints. Priority and independent reproduction remain
 subject to community review.
 \end{abstract}
 
@@ -48,14 +47,14 @@ The two size conventions already appear in public community sources
 The artifact states an exact value as a universal upper bound on every
 first-halting time together with a witness attaining that bound. Its endpoint
 theorems are named \texttt{CyclicTag.Results.variable\_1} through
-\texttt{variable\_10}, and \texttt{fixed\_1} through \texttt{fixed\_9}.
+\texttt{variable\_10}, and \texttt{fixed\_1} through \texttt{fixed\_10}.
 \begin{center}
 \begin{tabular}{r|rrrrrrrrrr}
 \toprule
 Size &1&2&3&4&5&6&7&8&9&10\\
 \midrule
 \(B(N)\)&0&1&2&4&6&9&12&16&36&717\\
-\(F(n)\)&1&2&3&4&7&8&13&28&717&---\\
+\(F(n)\)&1&2&3&4&7&8&13&28&717&1,626,862\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -65,8 +64,7 @@ exact.\end{theorem}
 \begin{proof}
 The Lean endpoint theorems combine exhaustive checked upper bounds with
 first-halting witnesses. Checker soundness and enumeration coverage are
-proved in Sections 3 and 4 and their associated Lean modules. The complete
-artifact build and axiom audit passed on 26 October 2026.
+proved in Sections 3 and 4 and their associated Lean modules. The artifact includes the numerical statements and their axiom audits.
 \end{proof}
 A fixed-input witness for \(F(8)=28\) is
 \((101,10,\epsilon)\); a witness for \(F(9)=717\) is
@@ -79,17 +77,19 @@ holdouts to nontermination certificates. No claim of priority over private or
 unindexed work is made.
 
 \paragraph{Fixed-input size ten.}
-Lean verifies a first-halting witness of \(1{,}626{,}862\) steps for
-\((1001,1,00)\) from \(1\), and a matching upper bound outside nine
-explicit exceptions. The partial census verifies \(19{,}674\) of
-\(19{,}683\) raw descriptions. This proves a lower bound for \(F(10)\)
-and, since the initial word costs one additional bit, for \(B(11)\).
-Two independent simulators replayed all nine exceptions through
-\(10{,}100{,}000{,}000\) steps without a halt. Together with the partial
-census, this bounded computational result implies that \(F(10)\) is
-either \(1{,}626{,}862\) or at least \(10{,}100{,}000{,}001\); it does not
-prove nontermination of any exception, and it is not itself a Lean theorem.
-The underlying six trajectories remain open.
+The earlier census bounded every first halting time outside nine explicit
+exceptions among \(19{,}683\) descriptions. We now prove nontermination for
+all nine. Five tables contain \(56{,}762\) phase-labelled nonempty factors.
+For each factor, and for each possible phase at the start of its output,
+the checker verifies a successor factor at a specified offset. A finite
+replay checks entry separately for every original description. After each
+complete pass, the queue therefore contains a protected factor. Since the
+empty queue is absorbing, these runs never halt.
+
+The known program \((1001,1,00)\) from \(1\) first halts at
+\(1{,}626{,}862\) steps. Together with the upper bound this gives the exact
+fixed-input value \(F(10)=1{,}626{,}862\). Counting the initial bit gives
+the variable-input lower bound \(B(11)\ge 1{,}626{,}862\).
 
 \section{Reusable certificates}
 Let \(A_i\) be a regular language of queues for each phase \(i\).

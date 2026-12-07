@@ -28,31 +28,19 @@ that size and supplies a witness that attains the bound.
 | 7 | 13 | 12 |
 | 8 | 28 | 16 |
 | 9 | 717 | 36 |
-| 10 | ≥ 1,626,862 | 717 |
+| 10 | 1,626,862 | 717 |
 | 11 | — | ≥ 1,626,862 |
 
-The [theorem index](docs/THEOREM_INDEX.md) gives the winning programs and
-`CyclicTag.Results.fixed_1` through `fixed_9` and `variable_1` through
-`variable_10`. A dash means no value is covered here.
+The [theorem index](docs/THEOREM_INDEX.md) gives the winning programs.
+**Fixed-input size 10 is exact.** The earlier partial census classified 19,674
+of 19,683 descriptions. Five protected-factor certificates now prove that all
+nine remaining descriptions run forever. The known community champion
+`1001_1_00` attains 1,626,862 steps. Lean combines its first-halting witness,
+the exhaustive census, and the nine nonhalting proofs in `CyclicTag.Results.fixed_10`.
+See the [proof and reproduction instructions](research/fixed-input-size-10/exact/README.md).
 
-**Fixed-input size 10 is open.** Lean verified 19,674 of the 19,683 raw
-descriptions: 14,368 halters and 5,306 nonhalters. The
-[partial census theorem](research/fixed-input-size-10/LEAN_CENSUS.md)
-proves that any halter outside nine explicit exceptions first halts by step
-1,626,862. The [Lean receipt](research/fixed-input-size-10/LEAN_RECEIPT.json)
-records all 81 coverage shards and the axiom audit. The known community
-champion `1001_1_00` from `1` was independently checked in Lean to first halt
-at step 1,626,862. Its variable-input size is 11, so it proves both displayed
-lower bounds, not either exact value.
-
-The nine unresolved descriptions represent six distinct trajectories.
-[Two independent bounded replays](research/fixed-input-size-10/replay-10b/README.md)
-ran all **nine** descriptions to **10,100,000,000 steps** with nonempty
-queues, agreeing on every final queue length. Combined with the checked
-partial census, this gives a computational dichotomy: either `F(10)` is
-1,626,862 or it is at least 10,100,000,001. It does **not** establish that any
-of the nine runs never halts, and the 10.1-billion-step replay is not a Lean
-theorem. The dichotomy does not apply to the variable-input size 11 census.
+Charging the initial bit gives the same witness variable-input size 11.
+The exact variable-input value at that size remains open.
 
 ## Model and size convention
 
@@ -102,27 +90,20 @@ Python. `CyclicTag.Holdouts` includes eighteen individually checked
 nontermination theorems. See [BUILD_LOG.txt](BUILD_LOG.txt) and
 [INVARIANT_BUILD_LOG.txt](INVARIANT_BUILD_LOG.txt) for the audited build.
 
-### Fixed-input size-10 partial census
-
-Generate the proof source and build the aggregate theorem with Python 3 and
-Lean. Allow substantial time for the full check.
+### Exact fixed-input size 10
 
 ```sh
+python3 research/fixed-input-size-10/exact/verify.py
 python3 tools/reproduce.py census --size 10 --build
-# Equivalent model-specific command:
-python3 -m finder.prove --mode fixed --size 10 --build
 ```
 
-Add `--block 0` for one coverage shard; omit `--build` for source generation
-only. The [census verification guide](research/fixed-input-size-10/LEAN_CENSUS.md)
-also gives a verification route using the archived Lean source bundles, with
-no Python generation, and explains how to locate per-description theorems.
-
-To reproduce the separate bounded simulation, follow the
-[10.1-billion-step replay instructions](research/fixed-input-size-10/replay-10b/README.md).
-The [finder guide](docs/FINDER.md) documents checkpointed discovery for further
-sizes; a timeout, resource ceiling, or failed proof search is always
-unresolved.
+The first command checks all 19,683 descriptions with the independent Python
+verifiers. The second generates and builds the Lean proof and runs the typed
+axiom audit. The [verification guide](research/fixed-input-size-10/exact/README.md)
+explains the protected factors and how to reproduce their discovery.
+The earlier [partial census](research/fixed-input-size-10/LEAN_CENSUS.md)
+and [bounded replay](research/fixed-input-size-10/replay-10b/README.md)
+remain available as historical artifacts.
 
 ## How the proofs work
 
@@ -154,7 +135,7 @@ The exact endpoints and fixed-input aggregate report only `propext` and
 | [`lean/`](lean) | Queue semantics, certificate checkers and Lean theorem endpoints |
 | [`data/`](data/README.md) | Archived descriptions and certificate inputs |
 | [`docs/`](docs/README.md) | Proof guides, attribution and release checklist |
-| [`research/`](research/README.md) | Fixed-input size-10 census, partial Lean proof and bounded replay |
+| [`research/`](research/README.md) | Exact fixed-input size-10 proof, census and bounded replay |
 | [`tools/`](tools/README.md) | Shared reproduction command and model-specific proof tools |
 | [`tests/`](tests/README.md) | Computational regression suite |
 | [`manuscript/`](manuscript/main.tex) | Draft paper and references |
@@ -164,9 +145,7 @@ The exact endpoints and fixed-input aggregate report only `propext` and
 
 ## Limitations and publication status
 
-- Nine fixed-input size-10 descriptions remain unclassified. The variable
-  size-11 statement is a lower bound only. Survival through any finite step
-  budget is not proof of nontermination.
+- The variable-input size-11 result is a lower bound.
 - [Certificate census totals](docs/CENSUS.md) for the older variable-input search
   are Python-derived review data, not separate Lean cardinality theorems.
   The corresponding exhaustive numerical bounds are Lean theorems.

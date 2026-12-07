@@ -34,5 +34,8 @@ Size excludes the initial word.
 | 7 | 13 | (0110, ε, ε) | `CyclicTag.Results.fixed_7` |
 | 8 | 28 | (101, 10, ε) | `CyclicTag.Results.fixed_8` |
 | 9 | 717 | (1011, 00, ε) | `CyclicTag.Results.fixed_9` |
+| 10 | 1,626,862 | (1001, 1, 00) | `CyclicTag.Results.fixed_10` |
+
+The size-ten theorem is built separately using the [exact census instructions](../research/fixed-input-size-10/exact/README.md).
 
 The eighteen explicit holdout theorems are `CyclicTag.Holdouts.holdout_01` through `holdout_18`, in the CSV order.

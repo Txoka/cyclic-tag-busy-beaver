@@ -1,5 +1,7 @@
 # Lean coverage certificate for the fixed-input size-10 census
 
+This page records the earlier partial result. The [exact size-ten proof](exact/README.md) resolves all nine exceptions.
+
 This is a **partial census theorem**, not an exact fixed-input Busy Beaver
 value at size 10. The initial data word is `1`. Generated source includes proof-carrying records for all 19,674 archived
 classifications. The aggregate target explicitly excludes the nine open
@@ -52,7 +54,7 @@ verification workspace; it is a progress report, not a proof validator.
 Alternatively regenerate the same modules (including the manifest):
 
 ```sh
-python3 -m finder.prove --mode fixed --size 10 --build
+python3 -m finder.prove --mode fixed --size 10 --census research/fixed-input-size-10 --build
 ```
 
 Omit `--build` for generation only, or pass `--block 0 --build` for

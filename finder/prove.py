@@ -33,6 +33,11 @@ def prove(a):
         outcome = "exact" if m["discovery_complete"] else "partial"
         counts = {"certified": m["resolved"], "unresolved": m["total"] - m["resolved"]}
     elif a.mode == "fixed" and a.size == 10:
+        if root == ROOT and not a.census and not a.block:
+            builder = CENSUS / "exact" / "build.py"
+            subprocess.run([sys.executable, builder, *(["--build"] if a.build else [])],
+                           cwd=ROOT, check=True)
+            return
         census = a.census.resolve() if a.census else CENSUS
         args = ["--root", root, "--census", census]
         command("finder.export_fixed_census", *args, "--batch-size", 48)

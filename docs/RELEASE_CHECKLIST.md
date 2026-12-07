@@ -5,7 +5,7 @@
 - [x] The [README](../README.md) separates exact Lean theorems, whole-census computational certificates, and finite observations or open cases.
 - [ ] Have an independent reviewer replay the numerical results from a clean checkout pinned to the intended release commit. Retain the toolchain version, theorem names, axiom report, and source/hash checks needed to reproduce each claim.
 - [ ] Match the manuscript and any announcement to the same status table. Audit the cited prior work before making a priority claim.
-- [ ] Do not label fixed-input size 10 exact unless all open trajectories are resolved. Its partial Lean theorem and long bounded replay make separate claims.
+- [ ] Reproduce the fixed-input size-ten exact theorem and compare the axiom report with the [receipt](../research/fixed-input-size-10/exact/receipt.json).
 - [ ] Keep the ZFC construction conditional unless the entire logical reduction has been verified; a finite compilation or checked quotient does not settle that claim.
 
 ## Distribution

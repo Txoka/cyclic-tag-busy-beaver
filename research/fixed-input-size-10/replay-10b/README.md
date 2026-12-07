@@ -1,5 +1,7 @@
 # Fixed-input cyclic tag, size 10: 10.1-billion-step replay
 
+This page records the earlier partial result. The [exact size-ten proof](../exact/README.md) resolves all nine exceptions.
+
 Every one of the nine unresolved descriptions (six distinct trajectories)
 reached **10,100,000,000** steps with a nonempty queue. This is a bounded
 simulation result, not a proof of infinite runtime. Combining it with the

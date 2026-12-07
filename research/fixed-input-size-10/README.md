@@ -1,6 +1,5 @@
+# Fixed-input size ten
 
-## Lean proof export
+The [exact proof](exact/README.md) gives **1,626,862** and supplies the nine nonhalting classifications that complete the archived census.
 
-See [LEAN.md](LEAN.md) to generate and kernel-check individual certified classifications from this archive. This is separate from the Python replay and does not resolve the nine open descriptions.
-
-The [Lean coverage artifact](LEAN_CENSUS.md) kernel-checks all 19,674 certified classifications and the combined coverage theorem with the nine explicit exceptions. See the [verification receipt](LEAN_RECEIPT.json).
+The [coverage artifact](LEAN_CENSUS.md) documents the earlier 19,674 classifications. Its [receipt](LEAN_RECEIPT.json) and [per-case export guide](LEAN.md) are preserved for reproduction.

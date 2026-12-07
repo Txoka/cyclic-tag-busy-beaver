@@ -1,5 +1,7 @@
 # Export the fixed-input census to Lean
 
+This page records the earlier partial result. The [exact size-ten proof](exact/README.md) resolves all nine exceptions.
+
 The separate Python verifier replays the complete size-10 classification archive.
 To have Lean independently prove an individual classification, export the
 certificate and build it with the pinned toolchain. From the repository root:

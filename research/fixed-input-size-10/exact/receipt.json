@@ -1,0 +1,92 @@
+{
+  "date": "2026-12-07",
+  "base_git_commit": "aa4e0b3bab01898c08af5ede59acc18fe565b4e9",
+  "lean_toolchain": "leanprover/lean4:v4.35.0",
+  "lean_release_commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+  "verified_target": "CyclicTag.FixedTen",
+  "theorem": "CyclicTag.Results.fixed_10 : CyclicTag.ExactFixedValue 10 1626862",
+  "axioms": [
+    "propext",
+    "Quot.sound"
+  ],
+  "typed_audit": [
+    "CyclicTag.Results.fixed_10 : CyclicTag.ExactFixedValue 10 1626862",
+    "'CyclicTag.Results.fixed_9' depends on axioms: [propext, Quot.sound]",
+    "'CyclicTag.Results.fixed_10' depends on axioms: [propext, Quot.sound]"
+  ],
+  "fixed_input": "1",
+  "initial_phase": 0,
+  "size": 10,
+  "raw_descriptions": 19683,
+  "halting": 14368,
+  "nonhalting": 5315,
+  "previously_unresolved_descriptions": 9,
+  "remaining_unresolved_descriptions": 0,
+  "champion": "1001_1_00",
+  "certificates": {
+    "01011_0_1.json.gz": {
+      "sha256": "813969b1771b6623683404ff1c3157cec17cc823f2a4f203064d5b341d6c4c1c",
+      "rows": 17098,
+      "entry_steps": {
+        "01011_0_1": 132,
+        "1_01011_0": 133
+      }
+    },
+    "01_0_1101.json.gz": {
+      "sha256": "b8ea74e6e95a083724c02cca16e376b1fee526d998b5fdd9aef402a747d6ec93",
+      "rows": 7935,
+      "entry_steps": {
+        "01_0_1101": 71,
+        "1101_01_0": 69
+      }
+    },
+    "1011_00_1.json.gz": {
+      "sha256": "932f93609a2092a6fee3a79efee35b85762da98f9b7785d81c9dee1d513b52d2",
+      "rows": 8884,
+      "entry_steps": {
+        "1011_00_1": 185,
+        "1_1011_00": 186
+      }
+    },
+    "10_1011_0.json.gz": {
+      "sha256": "77b6df5df1baccb16ece41e4ae111c3bc467bde145de7d4c5b830e6ea3cba9d5",
+      "rows": 8557,
+      "entry_steps": {
+        "1011_0_10": 89,
+        "10_1011_0": 93
+      }
+    },
+    "11010_1_0.json.gz": {
+      "sha256": "83760b2be953a0bc5c88f1c3dc369d284068cdb9abd8350473936bd57158d002",
+      "rows": 14288,
+      "entry_steps": {
+        "11010_1_0": 190
+      }
+    }
+  },
+  "protected_factor_rows": 56762,
+  "new_nonhalting_theorems": [
+    "CyclicTag.Frontier.P01011_0_1.nonhalting_01011_0_1",
+    "CyclicTag.Frontier.P01011_0_1.nonhalting_1_01011_0",
+    "CyclicTag.Frontier.P01_0_1101.nonhalting_01_0_1101",
+    "CyclicTag.Frontier.P01_0_1101.nonhalting_1101_01_0",
+    "CyclicTag.Frontier.P1011_00_1.nonhalting_1011_00_1",
+    "CyclicTag.Frontier.P1011_00_1.nonhalting_1_1011_00",
+    "CyclicTag.Frontier.P10_1011_0.nonhalting_1011_0_10",
+    "CyclicTag.Frontier.P10_1011_0.nonhalting_10_1011_0",
+    "CyclicTag.Frontier.P11010_1_0.nonhalting_11010_1_0"
+  ],
+  "archived_census_sources_sha256": {
+    "aggregate.tar.gz": "f2a6c7291633f3ee0beb2d24125f66a3cf5df7d0e34e661a8e4d794095b05006",
+    "halts.tar.gz": "ff47fe3f7a8d1529ff74f26d004e4256934ddee88e055df7d8a521074d5fa350",
+    "nonhalters.tar.gz": "e6a39a987741574b8c9fcd8138f0473597fa951c102889ce6f7cba0115999fe4"
+  },
+  "generated_frontier_modules": 455,
+  "generated_frontier_sha256sum_listing_digest": "69e1bda91d222e5678ce7d2599a89696b1d09f34f67fee9789e7efdd7ae6e3cf",
+  "checked_lean_source_sha256": {
+    "IndexedFactors.lean": "e9ddd9bf0b52778def103ba15702d8a225df6e4fba3ac367f2ed1ee97936b340",
+    "FixedTen.lean": "913d5f5525b072ea9c14443c2d8bde7fdc84f8f3fbd24ca1dca9f19bb11e9328"
+  },
+  "discovery_reproduced_byte_for_byte": true,
+  "python_regression_tests_passed": 6
+}

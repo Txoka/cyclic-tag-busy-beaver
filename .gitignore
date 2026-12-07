@@ -14,3 +14,4 @@ __pycache__/
 
 # Regenerated candidate proof sources
 /lean/CyclicTag/FixedCensus/
+/lean/CyclicTag/Frontier/
