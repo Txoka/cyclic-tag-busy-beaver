@@ -1,5 +1,6 @@
 """Generate and optionally kernel-check the proof target for a stated size."""
 import argparse
+import fcntl
 import json
 from pathlib import Path
 import sqlite3
@@ -7,6 +8,8 @@ import subprocess
 import sys
 
 from .export_fixed_census import CENSUS, ROOT
+from .fixed_inputs import generate
+from .lean_build import build_exact
 
 
 def command(module, *args):
@@ -18,6 +21,27 @@ def prove(a):
         raise ValueError("the size must be positive")
     root = a.root.resolve()
     build_targets = None
+    if a.inputs:
+        if a.mode != "fixed" or a.census or a.block or a.db:
+            raise ValueError("--inputs takes a fixed-input proof manifest and cannot be combined with --census, --block or --db")
+        path = a.inputs.resolve()
+        inputs = json.loads(path.read_text())
+        lean_root = root / "lean"
+        directory = lean_root / "CyclicTag" / "FixedFound" / f"Size{a.size}"
+        directory.mkdir(parents=True, exist_ok=True)
+        # One publisher per size, including the build and audit of its generated source.
+        with (directory / ".generate.lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            if path == CENSUS / "exact" / "proof-inputs.json":
+                subprocess.run([sys.executable, CENSUS / "exact" / "build.py", "--lean-root", lean_root],
+                               check=True, stdout=subprocess.DEVNULL)
+            target, theorem, proposition = generate(lean_root, a.size, inputs)
+            if a.build:
+                build_exact(lean_root, target, theorem, proposition)
+        print(json.dumps({"size": a.size, "mode": "fixed", "proof_scope": "exact",
+                          "theorem": theorem, "proposition": proposition,
+                          "lean_built_this_run": a.build, "build_targets": [target]}, indent=2))
+        return
     if a.db:
         if a.mode != "variable" or root != ROOT or a.block or a.census:
             raise ValueError("--db supports the variable-input finder at the repository root")
@@ -56,7 +80,7 @@ def prove(a):
         outcome = "existing_exact"
         counts = {"theorem": f"CyclicTag.Results.{a.mode}_{a.size}"}
     else:
-        raise ValueError("no supplied proof input for this mode/size; use a matching variable-input --db or the fixed size-10 archive")
+        raise ValueError("no supplied proof input for this mode/size; supply fixed-input --inputs or a matching variable-input --db")
 
     build_targets = build_targets or [target]
     if a.build:
@@ -71,7 +95,8 @@ def main():
     parser.add_argument("--size", type=int, required=True)
     parser.add_argument("--mode", choices=["fixed", "variable"], default="fixed")
     parser.add_argument("--root", type=Path, default=ROOT)
-    parser.add_argument("--census", type=Path)
+    parser.add_argument("--inputs", type=Path, help="fixed-input JSON manifest with a census theorem, holdout proofs and a witness")
+    parser.add_argument("--census", type=Path, help="legacy size-ten raw census directory")
     parser.add_argument("--db", type=Path)
     parser.add_argument("--block", action="append", type=int, default=[])
     parser.add_argument("--build", action="store_true", help="run the Lean kernel build")
@@ -80,7 +105,7 @@ def main():
         parser.error("--block must be in [0,80]")
     try:
         prove(a)
-    except (ValueError, sqlite3.Error) as e:
+    except (ValueError, OSError, sqlite3.Error) as e:
         parser.error(str(e))
 
 

@@ -1,0 +1,62 @@
+{
+  "size": 10,
+  "census": {
+    "module": "CyclicTag.FixedCensus.Aggregate.Census",
+    "theorem": "CyclicTag.FixedCensus.Aggregate.bounded_except",
+    "exceptions": "CyclicTag.FixedCensus.Aggregate.openPrograms",
+    "bound": 1626862
+  },
+  "holdouts": [
+    {
+      "program": "01011_0_1",
+      "module": "CyclicTag.Frontier.P01011_0_1.Proof",
+      "theorem": "CyclicTag.Frontier.P01011_0_1.nonhalting_01011_0_1"
+    },
+    {
+      "program": "01_0_1101",
+      "module": "CyclicTag.Frontier.P01_0_1101.Proof",
+      "theorem": "CyclicTag.Frontier.P01_0_1101.nonhalting_01_0_1101"
+    },
+    {
+      "program": "1011_00_1",
+      "module": "CyclicTag.Frontier.P1011_00_1.Proof",
+      "theorem": "CyclicTag.Frontier.P1011_00_1.nonhalting_1011_00_1"
+    },
+    {
+      "program": "1011_0_10",
+      "module": "CyclicTag.Frontier.P10_1011_0.Proof",
+      "theorem": "CyclicTag.Frontier.P10_1011_0.nonhalting_1011_0_10"
+    },
+    {
+      "program": "10_1011_0",
+      "module": "CyclicTag.Frontier.P10_1011_0.Proof",
+      "theorem": "CyclicTag.Frontier.P10_1011_0.nonhalting_10_1011_0"
+    },
+    {
+      "program": "11010_1_0",
+      "module": "CyclicTag.Frontier.P11010_1_0.Proof",
+      "theorem": "CyclicTag.Frontier.P11010_1_0.nonhalting_11010_1_0"
+    },
+    {
+      "program": "1101_01_0",
+      "module": "CyclicTag.Frontier.P01_0_1101.Proof",
+      "theorem": "CyclicTag.Frontier.P01_0_1101.nonhalting_1101_01_0"
+    },
+    {
+      "program": "1_01011_0",
+      "module": "CyclicTag.Frontier.P01011_0_1.Proof",
+      "theorem": "CyclicTag.Frontier.P01011_0_1.nonhalting_1_01011_0"
+    },
+    {
+      "program": "1_1011_00",
+      "module": "CyclicTag.Frontier.P1011_00_1.Proof",
+      "theorem": "CyclicTag.Frontier.P1011_00_1.nonhalting_1_1011_00"
+    }
+  ],
+  "witness": {
+    "program": "1001_1_00",
+    "time": 1626862,
+    "module": "CyclicTag.FixedCensus.Long1891.Proof",
+    "theorem": "CyclicTag.FixedCensus.Long1891.halts"
+  }
+}

@@ -105,6 +105,35 @@ The earlier [partial census](research/fixed-input-size-10/LEAN_CENSUS.md)
 and [bounded replay](research/fixed-input-size-10/replay-10b/README.md)
 remain available as historical artifacts.
 
+### Assemble a fixed-input proof for any positive size
+
+Supply the census theorem, a proof for each remaining program, and a witness in
+one JSON file. This example regenerates the size-ten theorem from its component
+proofs. The command restores the bundled size-ten inputs from a clean checkout.
+
+```sh
+python3 tools/reproduce.py census --size 10 \
+  --inputs research/fixed-input-size-10/exact/proof-inputs.json --build
+```
+
+Use the [size-ten manifest](research/fixed-input-size-10/exact/proof-inputs.json)
+as a template. For another size, make the referenced modules importable from
+the Lean project. The top-level fields are `size`, `census`, `holdouts`, and
+`witness`. Program strings use underscores between appendants. The empty
+string encodes the single empty appendant.
+
+| Input | Required evidence |
+|---|---|
+| Census | `module`, `theorem`, and a numerical `bound`. A complete census theorem has type `FixedUpperBound n bound`. For a partial census, add `exceptions` naming a Lean `List Program`. Its bound theorem takes `p hp hs (p ∉ exceptions) t ht` in that order. |
+| Holdouts | An array of `program`, `module`, and `theorem` entries. A nonhalting entry proves `Nonhalting p (initial [true])`. A halting entry also supplies `time` and proves `HaltsAt p (initial [true]) time`. A witness that appears in the exceptions already covers that entry. |
+| Witness | A `program` and its first halting `time`. Supply `module` and `theorem` to reuse a halting proof, or omit both to generate a checkpoint proof by replay. |
+
+The witness time must meet or exceed the census bound and every halting
+holdout time. With `--build`, Lean checks exception coverage and the statement
+`CyclicTag.FixedFound.SizeN.exact_value : CyclicTag.ExactFixedValue N T`.
+The audit rejects `sorry` and axioms outside the project's allowlist.
+Omit `--build` to generate only the source under `lean/CyclicTag/FixedFound/SizeN/`.
+
 ## How the proofs work
 
 1. **Check individual behavior.** A halting certificate gives reproducible
