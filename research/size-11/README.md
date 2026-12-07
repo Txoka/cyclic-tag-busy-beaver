@@ -1,0 +1,45 @@
+# Cyclic tag at size eleven
+
+| Convention | Result | Program | Initial word |
+|---|---:|---|---|
+| Variable input | **B(11) = 1,626,862** | `1001_1_00` | `1` |
+| Fixed input | **F(11) ≥ 1,859,166** | `10_10010_0` | `1` |
+
+## Reproduce the Lean proofs
+
+From the repository root, put the pinned Lean toolchain on your PATH and run the command for the desired convention.
+
+```sh
+python3 tools/reproduce.py census --mode variable --size 11 --build
+python3 tools/reproduce.py census --mode fixed --size 11 --build
+```
+
+The variable-input theorem is `CyclicTag.VariableEleven.exact_value : ExactValue 11 1626862`. The proof splits on the length of the initial word. The empty word halts at zero, and the single zero halts at one. The single one uses the exact fixed-input size-ten theorem, including its witness. For longer words, the checker takes the first two bits and splits the remaining nine symbols into a four-symbol prefix and a five-symbol suffix. Its 324 blocks cover 78,732 codes. Of those, 2,048 have no program and 76,684 describe machines. Each valid slot must supply a certificate for the decoded program and initial word. The Lean code proves that the blocks cover every case in this part of the enumeration. See [the coverage theorem](../../lean/CyclicTag/VariableEleven/Check.lean) and [the exact theorem](../../lean/CyclicTag/VariableEleven/Exact.lean).
+
+The [source archive](variable-lean.tar.gz) contains the 408 generated block, coverage and invariant modules. It includes the proof inputs for 15 of the original multi-bit holdouts as whole-pass automata. The sixteenth uses a rotated step invariant. The build also reconstructs the fixed-input size-ten dependencies. Both size-eleven endpoints passed a typed axiom audit with only `propext` and `Quot.sound`.
+
+The fixed-input command regenerates the checkpointed first-halting proof for the [community witness](https://wiki.bbchallenge.org/wiki/Cyclic_Tag). The [lower-bound theorem](../../lean/CyclicTag/FixedEleven/Lower.lean) applies any purported exact upper bound to that witness.
+
+## Fixed-input census
+
+```sh
+python3 research/size-11/check_fixed.py
+```
+
+The [certificate file](fixed-census.jsonl.gz) contains one row for every ten-character string over `0`, `1` and `_`. The checker enumerates these strings independently. It replays halting and cycle claims, checks nonhalting invariants, and checks both states of every claimed trajectory merger. The factor verifier checks each successor and its offset for every possible output phase. It checks that the original queue reaches a certified factor. The [Python verification result](fixed-summary.json) is separate from the two Lean results above.
+
+| Fixed-input outcome | Descriptions |
+|---|---:|
+| Halting | 43,915 |
+| Nonhalting | 15,132 |
+| Open | 2 |
+| Total | 59,049 |
+
+The two open programs are `11011_1__0` and `110_111_0_`. Two simulations agreed on their queue lengths after exactly ten billion steps. The [recorded replay](replay-10b.txt) can be repeated with the repository's scalar pass simulator.
+
+```sh
+c++ -O3 -std=c++17 research/fixed-input-size-10/replay-10b/replay_scalar_pass.cpp -o /tmp/cyclic-tag-replay
+printf '%s\n' '11011_1__0' '110_111_0_' | /tmp/cyclic-tag-replay 10000000000
+```
+
+If both run forever, F(11) is 1,859,166. If either halts, F(11) exceeds ten billion.

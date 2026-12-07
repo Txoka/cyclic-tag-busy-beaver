@@ -18,6 +18,7 @@ Size includes the initial word.
 | 8 | 16 | 1111 | (000) | `CyclicTag.Results.variable_8` |
 | 9 | 36 | 11 | (110, 1, ε) | `CyclicTag.Results.variable_9` |
 | 10 | 717 | 1 | (1011, 00, ε) | `CyclicTag.Results.variable_10` |
+| 11 | 1,626,862 | 1 | (1001, 1, 00) | `CyclicTag.VariableEleven.exact_value` |
 
 ## Fixed initial word 1
 
@@ -35,6 +36,7 @@ Size excludes the initial word.
 | 8 | 28 | (101, 10, ε) | `CyclicTag.Results.fixed_8` |
 | 9 | 717 | (1011, 00, ε) | `CyclicTag.Results.fixed_9` |
 | 10 | 1,626,862 | (1001, 1, 00) | `CyclicTag.Results.fixed_10` |
+| 11 | ≥ 1,859,166 | (10, 10010, 0) | `CyclicTag.FixedEleven.lower_bound` |
 
 The size-ten theorem is built separately using the [exact census instructions](../research/fixed-input-size-10/exact/README.md).
 

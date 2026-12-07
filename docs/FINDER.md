@@ -4,7 +4,7 @@ Python 3 standard library only; Linux/macOS (POSIX timers and optional address-s
 The search is resumable and writes each finished case to SQLite. A timeout,
 queue cap, memory cap, or failed certificate is **unresolved**, never nonhalting.
 
-From the repository root, start size 11 with a one-hour budget:
+The [size-eleven proof](../research/size-11/README.md) gives the exact variable-input value. To reproduce the independent discovery search from the repository root, start with a one-hour budget:
 
 ```sh
 python3 -m finder.search --size 11 --db runs/n11.sqlite --steps 2000 --seconds 3600

@@ -1,0 +1,14 @@
+{
+  "descriptions": 59049,
+  "halting": 43915,
+  "nonhalting": 15132,
+  "unresolved": 2,
+  "open_programs": [
+    "11011_1__0",
+    "110_111_0_"
+  ],
+  "largest_verified_first_halt": 1859166,
+  "witnesses": [
+    "10_10010_0"
+  ]
+}

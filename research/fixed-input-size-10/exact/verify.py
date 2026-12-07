@@ -17,11 +17,14 @@ def require(condition, message):
 
 def verify_certificate(path):
     with gzip.open(path, 'rt') as stream:
-        certificate = json.load(stream)
+        return verify_factor_data(json.load(stream), path.name)
+
+
+def verify_factor_data(certificate, name):
     rules = certificate['program']
     rows = certificate['rows']
     k = len(rules)
-    require(k and all(set(w) <= {'0', '1'} for w in rules), f'{path.name} has invalid rules')
+    require(k and all(set(w) <= {'0', '1'} for w in rules), f'{name} has invalid rules')
     for index, (word, phase, children) in enumerate(rows):
         require(word and set(word) <= {'0', '1'} and 0 <= phase < k, f'invalid factor {index}')
         output = ''.join(rules[(phase + j) % k] for j, bit in enumerate(word) if bit == '1')

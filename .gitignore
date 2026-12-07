@@ -16,3 +16,8 @@ __pycache__/
 /lean/CyclicTag/FixedCensus/
 /lean/CyclicTag/Frontier/
 /lean/CyclicTag/FixedFound/
+/lean/CyclicTag/VariableEleven/Block*.lean
+/lean/CyclicTag/VariableEleven/Cover*.lean
+/lean/CyclicTag/VariableEleven/Pass*.lean
+/lean/CyclicTag/VariableEleven/Inv*.lean
+/lean/CyclicTag/FixedEleven/Witness/

@@ -29,7 +29,7 @@ that size and supplies a witness that attains the bound.
 | 8 | 28 | 16 |
 | 9 | 717 | 36 |
 | 10 | 1,626,862 | 717 |
-| 11 | — | ≥ 1,626,862 |
+| 11 | ≥ 1,859,166 | 1,626,862 |
 
 The [theorem index](docs/THEOREM_INDEX.md) gives the winning programs.
 **Fixed-input size 10 is exact.** The earlier partial census classified 19,674
@@ -40,7 +40,9 @@ the exhaustive census, and the nine nonhalting proofs in `CyclicTag.Results.fixe
 See the [proof and reproduction instructions](research/fixed-input-size-10/exact/README.md).
 
 Charging the initial bit gives the same witness variable-input size 11.
-The exact variable-input value at that size remains open.
+Lean checks all initial words of length at least two in 324 blocks and proves
+`CyclicTag.VariableEleven.exact_value`. For fixed input, `10_10010_0` first
+halts at step 1,859,166. See the [size-eleven proofs](research/size-11/README.md).
 
 ## Model and size convention
 
@@ -174,7 +176,7 @@ The exact endpoints and fixed-input aggregate report only `propext` and
 
 ## Limitations and publication status
 
-- The variable-input size-11 result is a lower bound.
+- Variable-input size 11 is exact. Fixed-input size 11 has a verified lower bound.
 - [Certificate census totals](docs/CENSUS.md) for the older variable-input search
   are Python-derived review data, not separate Lean cardinality theorems.
   The corresponding exhaustive numerical bounds are Lean theorems.
