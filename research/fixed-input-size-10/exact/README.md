@@ -24,6 +24,20 @@ The six previously distinguished trajectories use five rule lists up to rotation
 | `10_1011_0` | `10_1011_0`, `1011_0_10` | 8,557 |
 | `11010_1_0` | `11010_1_0` | 14,288 |
 
+## Build the generated Lean proof directly
+
+The [expanded source archive](lean-source.tar.gz) contains the numerical theorem, all 1,071 local modules it imports or defines, and a typed axiom audit. It is self-contained with the pinned Lean 4.35.0 toolchain. From the repository root, run the following commands.
+
+```sh
+mkdir -p runs/fixed-ten-source
+tar -xzf research/fixed-input-size-10/exact/lean-source.tar.gz -C runs/fixed-ten-source
+cd runs/fixed-ten-source/cyclic-tag-fixed-10-lean
+sha256sum --check --quiet SHA256SUMS
+python3 verify.py --jobs 4
+```
+
+The [source build log](lean-verification.log) records the archive hash, module checks, and the final audit.
+
 ## Reproduce the checks
 
 Run these commands from the repository root. The first command uses Python's standard library. It rechecks the earlier census, runs a literal string checker over all 56,762 new factor rows, and compares the nine covered starts with the earlier exception list.
