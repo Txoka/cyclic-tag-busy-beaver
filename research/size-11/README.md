@@ -20,7 +20,7 @@ The [source archive](variable-lean.tar.gz) contains the 408 generated block, cov
 
 The [portable multi-bit census](long-census.jsonl.gz) contains all 76,684 variable-input descriptions whose initial word has at least two bits. It records 52,879 first halts and 23,805 nonhalting certificates, including the 16 resolved holdouts. The finder reads these certificates directly when checking larger sizes.
 
-The fixed-input command regenerates the checkpointed first-halting proof for the [community witness](https://wiki.bbchallenge.org/wiki/Cyclic_Tag). The [lower-bound theorem](../../lean/CyclicTag/FixedEleven/Lower.lean) applies any purported exact upper bound to that witness.
+The fixed-input command builds the proofs for both open machines through the finite cutoffs below. It also regenerates the checkpointed first-halting proof for the [community witness](https://wiki.bbchallenge.org/wiki/Cyclic_Tag). The [lower-bound theorem](../../lean/CyclicTag/FixedEleven/Lower.lean) applies any purported exact upper bound to that witness.
 
 ## Fixed-input census
 
@@ -44,6 +44,15 @@ c++ -O3 -std=c++17 research/fixed-input-size-10/replay-10b/replay_scalar_pass.cp
 printf '%s\n' '11011_1__0' '110_111_0_' | /tmp/cyclic-tag-replay 10000000000
 ```
 
+Lean checked 52 complete passes from the fixed input `1` for each holdout.
+
+| Program | Steps completed | Bits left in queue |
+|---|---:|---:|
+| `11011_1__0` | 1,921,630 | 477,223 |
+| `110_111_0_` | 2,065,120 | 519,090 |
+
+The [cutoff theorem](../../lean/CyclicTag/FixedEleven/HoldoutBounds.lean) proves any first halt occurs strictly after the corresponding step count. Either halter would therefore beat the 1,859,166-step witness. The [checkpoint generator](../../finder/export_survival.py) encodes each queue as a length and a binary integer. The [Lean verifier](../../lean/CyclicTag/PackedPass.lean) checks a production table for all 256 byte values at every phase, checks every pass against the previous queue, and proves agreement with the single-bit semantics. The cutoff theorem uses only `propext` and `Quot.sound`.
+
 Two further simulations, one using complete passes and one using a FIFO queue, agreed at 100 billion steps. The queue lengths were 24,999,987,300 for `11011_1__0` and 25,000,262,557 for `110_111_0_`. To replay this cutoff with the scalar simulator above, use `100000000000` as its argument.
 
 A bounded SAT search allowed an arbitrary deterministic binary automaton with a separate start state for each rule phase. It required the automaton to accept the actual queue after 18 passes, reject the empty queue in every phase, and preserve acceptance under every complete pass. CaDiCaL reported unsatisfiable through five states for each program. The six-state searches timed out. Larger invariants and later entry points remain possible.
@@ -61,6 +70,6 @@ The [Lean analysis](../../lean/CyclicTag/FixedEleven/HandAnalysis.lean) treats e
 | 2 | ZY | empty | Z | ZX |
 | 3 | ZXZ | Z | X | XY |
 
-For `110_111_0_`, a queue made of whole productions empties within two passes exactly when it contains no Y and every X begins in phase 2. Every other X, and every Y, emits a token that survives the next pass. For both programs, the phase-zero input `(0011)^m` first halts at step `5m` for every `m ≥ 0`. One pass produces exactly `m` zeroes. This gives arbitrarily large halting inputs with half of their bits set. The fixed start `1` still needs its own proof.
+For `110_111_0_`, a queue made of whole productions empties within two passes exactly when it contains no Y and every X begins in phase 2. Every other X, and every Y, emits a token that survives the next pass. For both programs, the phase-zero input `(0011)^m` first halts at step `5m` for every `m ≥ 0`. One pass produces exactly `m` zeroes. This gives arbitrarily large halting inputs with half of their bits set. The finder automatically tests for extinction within two passes on any program and input. Whether either fixed run from `1` eventually empties remains open.
 
 Build the hand proofs with `lake --dir lean build CyclicTag.FixedEleven.HandAnalysis`. The [inverse-pass finder](../../finder/inverse_pass.py) searches backward from the empty queue for a closed nonhalting language. Running it on both size-eleven holdouts did not settle them. It proved the size-twelve program `110_111_0_0`, whose last production is a single zero.

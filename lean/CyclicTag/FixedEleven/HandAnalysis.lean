@@ -1,4 +1,5 @@
 import CyclicTag.PassFactors
+import CyclicTag.TwoPassHalt
 
 /-! Whole-pass rules and halting inputs for the two open fixed-size-eleven programs. -/
 namespace CyclicTag.FixedEleven.HandAnalysis
@@ -134,6 +135,16 @@ theorem runTwoPassesB (i : Fin 4) (ts : List Token) :
   have bound : phase < 4 :=
     sweep_phase_lt second (by decide) i i.isLt (expansion second ts)
   exact twoPassesB i ⟨phase, bound⟩ ts
+
+theorem haltB_of_token_test (i : Fin 4) (ts : List Token) (h : twoPassHaltB i ts = true) :
+    let start : State := ⟨expansion second ts, i⟩
+    let after := sweep second i start.word
+    HaltsAt second start (start.word.length + after.word.length) := by
+  apply first_halt_of_two_passes
+  let phase := (sweep second i (expansion second ts)).phase
+  have bound : phase < 4 :=
+    sweep_phase_lt second (by decide) i i.isLt (expansion second ts)
+  exact (twoPassesB i ⟨phase, bound⟩ ts).2 h
 
 def repeated0011 : Nat → Word
   | 0 => []

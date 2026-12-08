@@ -21,6 +21,7 @@ __pycache__/
 /lean/CyclicTag/VariableEleven/Pass*.lean
 /lean/CyclicTag/VariableEleven/Inv*.lean
 /lean/CyclicTag/FixedEleven/Witness/
+/lean/CyclicTag/FixedEleven/Replay/
 /lean/CyclicTag/SizeTwelve/FixedWitness/
 /lean/CyclicTag/SizeTwelve/LongWitness/
 /lean/CyclicTag/Reused/

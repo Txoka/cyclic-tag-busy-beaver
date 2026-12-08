@@ -33,3 +33,16 @@ def fixed_witness(lean_root):
     emit(lean_root, *FIXED_WITNESS, 4096, 8)
     return ('CyclicTag.FixedEleven.Lower', 'CyclicTag.FixedEleven.lower_bound',
             '∀ {v : Nat}, CyclicTag.ExactFixedValue 11 v → 1859166 ≤ v')
+
+
+def fixed_holdouts(lean_root):
+    from .export_survival import emit as emit_survival
+
+    prefix = "CyclicTag.FixedEleven"
+    for module, code in (("First", "11011_1__0"), ("Second", "110_111_0_")):
+        emit_survival(lean_root, f"{prefix}.Replay.{module}", code.split("_"), "1", 52)
+    subject = f"{prefix}.HandAnalysis"
+    start = "(CyclicTag.initial [true])"
+    prop = (f"(∀ n, CyclicTag.HaltsAt {subject}.first {start} n → 1921630 < n) ∧ "
+            f"(∀ n, CyclicTag.HaltsAt {subject}.second {start} n → 2065120 < n)")
+    return prefix + ".HoldoutBounds", prefix + ".holdout_cutoffs", prop

@@ -31,6 +31,23 @@ def decode(rank, n):
     return fields[0], tuple(fields[1:])
 
 
+def halt_within_two_passes(word, program, phase):
+    """Return the first halt time from this state if its second pass is empty."""
+    phases = len(program)
+    output_length = 0
+    second_phase = (phase + len(word)) % phases
+    for offset, bit in enumerate(word):
+        if bit == "0":
+            continue
+        production = program[(phase + offset) % phases]
+        # Check the emitted production in its actual place in the second pass.
+        for j, emitted in enumerate(production):
+            if emitted == "1" and program[(second_phase + output_length + j) % phases]:
+                return None
+        output_length += len(production)
+    return len(word) + output_length
+
+
 def discover(
     w, p, limit, max_queue=20000, seen_bytes=8000000, backward_cap=1000, *, deep=False
 ):
@@ -62,6 +79,10 @@ def discover(
                 "end_residue": e,
             }
         if t in (0, 20, 32, 64, 128, 256, 512, 1024):
+            if limit:
+                remaining = halt_within_two_passes(w, p, phase)
+                if remaining is not None:
+                    return {"kind": "halt", "t": t + remaining}
             cert = power_certificate(w, p, phase)
             if cert:
                 return {

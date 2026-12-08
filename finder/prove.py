@@ -116,7 +116,7 @@ def prove(a):
             )
             return
     elif a.size in (11, 12) and not a.census and not a.block:
-        from .size_eleven import fixed_witness, variable
+        from .size_eleven import fixed_holdouts, fixed_witness, variable
 
         lean_root = root / "lean"
         if a.size == 12:
@@ -127,8 +127,12 @@ def prove(a):
             target, theorem, proposition = (
                 variable if a.mode == "variable" else fixed_witness
             )(lean_root)
+        checks = [(target, theorem, proposition)]
+        if a.mode == "fixed" and a.size == 11:
+            checks.append(fixed_holdouts(lean_root))
         if a.build:
-            build_exact(lean_root, target, theorem, proposition)
+            for check in checks:
+                build_exact(lean_root, *check)
         print(
             json.dumps(
                 {
@@ -140,7 +144,8 @@ def prove(a):
                     else "lower_bound",
                     "proposition": proposition,
                     "lean_built_this_run": a.build,
-                    "build_targets": [target],
+                    "build_targets": [check[0] for check in checks],
+                    **({"holdout_theorem": checks[1][1]} if len(checks) > 1 else {}),
                 },
                 indent=2,
             )

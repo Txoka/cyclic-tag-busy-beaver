@@ -8,7 +8,7 @@ from finder.pass_discovery import alphabets
 from tools.automata import DFA
 from finder.proof_library import Library
 from finder.reuse import Reuse
-from finder.search import discover, validate
+from finder.search import discover, halt_within_two_passes, validate
 
 
 class PassDiscoveryTests(unittest.TestCase):
@@ -24,6 +24,27 @@ class PassDiscoveryTests(unittest.TestCase):
                 row = dict(discover(initial, program, 2000), W=initial, P=program)
                 self.assertEqual(row.get("proof"), method)
                 validate(row)
+
+    def test_two_pass_halt_uses_the_actual_phase(self):
+        for code in ("11011_1__0", "110_111_0_", "10__11101"):
+            rules = tuple(code.split("_"))
+            for phase in range(len(rules)):
+                for length in range(6):
+                    for raw in product("01", repeat=length):
+                        word = "".join(raw)
+                        state, pos, time = word, phase, 0
+                        for _ in range(2):
+                            for _ in range(len(state)):
+                                state = state[1:] + (rules[pos] if state[0] == "1" else "")
+                                pos = (pos + 1) % len(rules)
+                                time += 1
+                        self.assertEqual(halt_within_two_passes(word, rules, phase),
+                                         time if not state else None)
+        for code in ("11011_1__0", "110_111_0_"):
+            rules = tuple(code.split("_"))
+            row = discover("0011" * 100, rules, 1, backward_cap=0)
+            self.assertEqual(row, {"kind": "halt", "t": 500})
+            validate(dict(row, W="0011" * 100, P=rules))
 
     def test_inverse_pass_language_matches_explicit_sweeps(self):
         for a, _, _ in alphabets("1", ("110", "111", "0", ""), 1):

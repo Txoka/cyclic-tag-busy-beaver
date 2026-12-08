@@ -30,6 +30,8 @@ For each machine, the finder looks up its periodic rule sequence, including rota
 
 `--reuse-steps` defaults to 64 steps on each trajectory. A later merger can escape this search. If reuse finds no certificate, the normal discovery methods run. The default discovery limit is 2,000 steps. The per-case limit is three seconds and the queue cap is 20,000 bits. A timeout or cutoff leaves the case unresolved.
 
+During search, the finder also tests whether the next two complete passes empty the queue. It scans the productions at their actual output phases and returns the exact first halting time. The ordinary halting checker verifies that time.
+
 When simpler methods leave a case open, the finder searches for a fresh invariant. It learns a finite automaton over bits, production words, or the descendants of those words over several passes. It also searches for protected substrings and checks a successor for every possible output phase. The backward search builds automata for queues that can empty within a few passes. It groups queues by start phase, end phase, and automaton state, then follows all possible pass transitions backward from the empty queue. If an observed queue falls outside this set, its complement supplies a whole-pass invariant. Each result goes through the existing certificate checker and is saved in the census journal. Retries also try wider factors and longer intervals between matches. Use `--deep` for this search on a single machine. The step, queue and time limits bound each attempt.
 
 For a concrete transfer, the fixed-size-12 program `11_111_1_0_` runs forever from `1`. The variable-size-14 program below consumes its initial zero and reaches the same queue and rule order after one step. This command uses only the saved evidence.
