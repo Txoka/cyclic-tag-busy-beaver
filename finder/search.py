@@ -31,7 +31,9 @@ def decode(rank, n):
     return fields[0], tuple(fields[1:])
 
 
-def discover(w, p, limit, max_queue=20000, seen_bytes=8000000, backward_cap=1000):
+def discover(
+    w, p, limit, max_queue=20000, seen_bytes=8000000, backward_cap=1000, *, deep=False
+):
     if classify(w, p, 0) == "nonhalt":
         return {"kind": "nonhalt", "proof": "elementary"}
     extra = skeleton_proof(w, p) or zero_cycle_proof(w, p)
@@ -49,7 +51,7 @@ def discover(w, p, limit, max_queue=20000, seen_bytes=8000000, backward_cap=1000
         if not w:
             return {"kind": "halt", "t": t}
         if len(w) > max_queue:
-            return {"kind": "unresolved", "t": t, "reason": "queue_limit"}
+            break
         if good and any(b == "1" and (phase + i) % k in good for i, b in enumerate(w)):
             return {
                 "kind": "nonhalt",
@@ -91,11 +93,18 @@ def discover(w, p, limit, max_queue=20000, seen_bytes=8000000, backward_cap=1000
             break
         w = w[1:] + (p[phase] if w[0] == "1" else "")
         phase = (phase + 1) % k
-    if backward_cap:
+    stop = "queue_limit" if len(w) > max_queue else "step_limit"
+    if backward_cap and stop == "step_limit":
         result = backward(original, p, cap=backward_cap, length_cap=min(500, max_queue))
         if result:
             return result
-    return {"kind": "unresolved", "t": limit, "reason": "step_limit"}
+    if limit:
+        from .pass_discovery import search_passes
+
+        result = search_passes(original, p, t, max_queue, deep=deep)
+        if result:
+            return result
+    return {"kind": "unresolved", "t": t, "reason": stop}
 
 
 @lru_cache(maxsize=16384)
@@ -226,7 +235,15 @@ def solve(w, p, args, reuse):
             except (ValueError, AssertionError, KeyError, IndexError):
                 continue
     row = dict(
-        discover(w, p, args.steps, args.max_queue, args.seen_bytes, args.backward_cap),
+        discover(
+            w,
+            p,
+            args.steps,
+            args.max_queue,
+            args.seen_bytes,
+            args.backward_cap,
+            deep=getattr(args, "retry_unresolved", False) or getattr(args, "deep", False),
+        ),
         W=w,
         P=p,
     )
@@ -284,6 +301,11 @@ def main():
     ap.add_argument("--seconds", type=float, default=0)
     ap.add_argument("--cases", type=int, default=0)
     ap.add_argument("--retry-unresolved", action="store_true")
+    ap.add_argument(
+        "--deep",
+        action="store_true",
+        help="include wider and longer deferred factor searches (enabled on retries)",
+    )
     ap.add_argument("--status", action="store_true")
     args = ap.parse_args()
     if not __debug__:

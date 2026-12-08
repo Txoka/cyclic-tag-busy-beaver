@@ -39,6 +39,95 @@ def write(root, module, content):
         path.write_text(text)
 
 
+def indexed_pass_invariant(root, ns, p, w, entry, dfa, covers):
+    """Emit packed table lookups so each kernel check reads only its own rows."""
+    exporter = factor_exporter()
+    prefix = [
+        "set_option maxHeartbeats 0",
+        "set_option maxRecDepth 1000000",
+        "namespace " + ns,
+        "open CyclicTag.IndexedPass",
+        "set_option linter.unusedVariables false",
+    ]
+    data = [f"def prog : Program := {program(p)}", f"def inputWord : Word := {word(w)}"]
+    sizes = [len(nodes) for _, nodes in covers]
+    offsets = []
+    flat = []
+    for _, nodes in covers:
+        offsets.append(len(flat))
+        flat.extend(nodes)
+    fields = list(zip(*flat))
+    widths = [max(1, max(field).bit_length()) for field in fields]
+    packed = [sum(v << sum(widths[:i]) for i, v in enumerate(node)) for node in flat]
+    for name, items in (
+        ("nodeBits", packed),
+        ("offset", offsets),
+        ("count", sizes),
+        ("roots", [v for roots, _ in covers for v in roots]),
+        ("startState", dfa["starts"]),
+        ("finalState", list(map(int, dfa["final"]))),
+        ("zeroState", [q[0] for q in dfa["trans"]]),
+        ("oneState", [q[1] for q in dfa["trans"]]),
+    ):
+        data.extend(exporter.packed_field(name, items))
+    columns = [
+        f"((x >>> {sum(widths[:i])}) % {1 << width})" for i, width in enumerate(widths)
+    ]
+    data.extend(
+        [
+            "def table : Table where",
+            f"  states := {len(dfa['trans'])}",
+            "  nextPair q := (zeroState q, oneState q)",
+            "  final q := finalState q == 1",
+            "  start := startState",
+            "  size := count",
+            f"  seed f i := roots (f*{len(p)}+i)",
+            "  node f q := let x := nodeBits (offset f + q); ⟨"
+            + ",".join(columns)
+            + "⟩",
+        ]
+    )
+    write(
+        root,
+        ns + ".Data",
+        ["import CyclicTag.IndexedPass", *prefix, *data, "end " + ns],
+    )
+    imports = []
+    for f, size in enumerate(sizes):
+        mod = ns + f".Phase{f}"
+        imports.append("import " + mod)
+        lines = ["import " + ns + ".Data", *prefix]
+        test = f"testRow prog table {f}"
+        proof = emit_range(lines, "closure", test, size, 32)
+        lines.extend(
+            [
+                f"theorem rows{f} (q : Nat) (hq : q < table.size {f}) : Row prog table {f} q := by",
+                f"  have h := checkRange_sound {proof} (show q < {size} from hq)",
+                "  simpa only [Nat.zero_add, testRow, decide_eq_true_eq] using h",
+                "end " + ns,
+            ]
+        )
+        write(root, mod, lines)
+    body = [
+        f"private theorem entry_eq : run prog {entry} (initial inputWord) = "
+        f"FastHalt.toState (FastHalt.runQueue prog {entry} ⟨inputWord,[],0⟩) := "
+        f"(FastHalt.run_correct prog {entry} ⟨inputWord,[],0⟩).symm",
+        "theorem nonhalting : Nonhalting prog (initial inputWord) := by",
+        f"  apply certified prog table inputWord {entry} (by decide +kernel)",
+        f"  · intro f hf; change f < {len(p)} at hf",
+    ]
+    for f in range(len(p)):
+        body += [f"    by_cases h : f = {f}", f"    · subst f; exact rows{f}"]
+    body += [
+        "    omega",
+        "  · rw [entry_eq]; decide +kernel",
+        f"  · change accept table (read table (table.start (run prog {entry} (initial inputWord)).phase) "
+        f"(run prog {entry} (initial inputWord)).word) = true",
+        "    rw [entry_eq]; decide +kernel",
+    ]
+    return imports, prefix, body
+
+
 def factor_invariant(root, ns, p, w, t, patterns):
     sets = [(i, s) for s, mask in patterns for i in range(len(p)) if mask & 1 << i]
     pairs, edges, (j, off) = find_matches(p, dict(sets=sets, entry=t), w)
@@ -228,17 +317,20 @@ def special(root, ns, r):
         t = r["entry"]
         g = pass_covers(p, d)
         width = max(len(n) for _, n in g)
-        lines += [
-            f"private def a : DFA := {dfa_literal(d)}",
-            f"private def c : Array PassCover := {array(map(pass_cover_literal, g))}",
-        ]
-        ok = emit_range(lines, "closure", "passRow prog a c", width * len(p), 64)
-        lines += [
-            f"private theorem entry_eq : run prog {t} (initial inputWord) = FastHalt.toState (FastHalt.runQueue prog {t} ⟨inputWord,[],0⟩) := (FastHalt.run_correct prog {t} ⟨inputWord,[],0⟩).symm",
-            "theorem nonhalting : Nonhalting prog (initial inputWord) :=",
-            f"  certified_pass_nonhalting prog inputWord {t} a c (passOK_of_checks _ _ _ {width} (by decide +kernel) {ok})",
-            "    (by rw [entry_eq]; decide +kernel) (by rw [entry_eq]; unfold StateAccept; decide +kernel)",
-        ]
+        if sum(len(nodes) for _, nodes in g) > 2048:
+            imports, prefix, lines = indexed_pass_invariant(root, ns, p, w, t, d, g)
+        else:
+            lines += [
+                f"private def a : DFA := {dfa_literal(d)}",
+                f"private def c : Array PassCover := {array(map(pass_cover_literal, g))}",
+            ]
+            ok = emit_range(lines, "closure", "passRow prog a c", width * len(p), 64)
+            lines += [
+                f"private theorem entry_eq : run prog {t} (initial inputWord) = FastHalt.toState (FastHalt.runQueue prog {t} ⟨inputWord,[],0⟩) := (FastHalt.run_correct prog {t} ⟨inputWord,[],0⟩).symm",
+                "theorem nonhalting : Nonhalting prog (initial inputWord) :=",
+                f"  certified_pass_nonhalting prog inputWord {t} a c (passOK_of_checks _ _ _ {width} (by decide +kernel) {ok})",
+                "    (by rw [entry_eq]; decide +kernel) (by rw [entry_eq]; unfold StateAccept; decide +kernel)",
+            ]
     else:
         imports, prefix, lines = factor_invariant(
             root, ns, p, w, r["entry"], r["certificate"]

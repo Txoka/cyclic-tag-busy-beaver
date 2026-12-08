@@ -44,4 +44,8 @@ c++ -O3 -std=c++17 research/fixed-input-size-10/replay-10b/replay_scalar_pass.cp
 printf '%s\n' '11011_1__0' '110_111_0_' | /tmp/cyclic-tag-replay 10000000000
 ```
 
-If both run forever, F(11) is 1,859,166. If either halts, F(11) exceeds ten billion.
+Two further simulations, one using complete passes and one using a FIFO queue, agreed at 100 billion steps. The queue lengths were 24,999,987,300 for `11011_1__0` and 25,000,262,557 for `110_111_0_`. To replay this cutoff with the scalar simulator above, use `100000000000` as its argument.
+
+A bounded SAT search allowed an arbitrary deterministic binary automaton with a separate start state for each rule phase. It required the automaton to accept the actual queue after 18 passes, reject the empty queue in every phase, and preserve acceptance under every complete pass. CaDiCaL reported unsatisfiable through five states for each program. The six-state searches timed out. Larger invariants and later entry points remain possible.
+
+If both run forever, F(11) is 1,859,166. If either halts, F(11) exceeds 100 billion.

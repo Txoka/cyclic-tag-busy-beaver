@@ -38,8 +38,15 @@ def binary_dfa(p, d):
     n = NFA()
     for _ in d["trans"]:
         n.new()
+    # A rejecting sink contributes no binary word to the projected language.
+    dead = {
+        q for q, row in enumerate(d["trans"])
+        if not d["final"][q] and all(dest == q for dest in row)
+    }
     for i, row in enumerate(d["trans"]):
         for label, target in enumerate(row):
+            if target in dead:
+                continue
             node = i
             for j, b in enumerate(p[label]):
                 dest = target if j + 1 == len(p[label]) else n.new()
