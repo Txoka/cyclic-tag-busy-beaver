@@ -20,7 +20,7 @@ def verify_certificate(path):
         return verify_factor_data(json.load(stream), path.name)
 
 
-def verify_factor_data(certificate, name):
+def verify_factor_data(certificate, name, initial="1"):
     rules = certificate['program']
     rows = certificate['rows']
     k = len(rules)
@@ -39,7 +39,7 @@ def verify_factor_data(certificate, name):
         program = code.split('_')
         rotations = [i for i in range(k) if program == rules[i:] + rules[:i]]
         require(rotations and steps >= 0 and 0 <= index < len(rows), f'invalid entry for {code}')
-        queue = deque('1')
+        queue = deque(initial)
         for step in range(steps):
             require(queue, f'{code} halted before its claimed entry')
             if queue.popleft() == '1':

@@ -15,8 +15,8 @@ ROOT=Path(__file__).resolve().parent
 def require(test, *context):
     if not test: raise ValueError(context or "Verification failed")
 
-def queue_at(rules,t):
-    q=deque('1')
+def queue_at(rules,t,initial="1"):
+    q=deque(initial)
     for s in range(t):
         require(bool(q),rules,s,"premature halt")
         if q.popleft()=='1':q.extend(rules[s%len(rules)])
@@ -28,7 +28,7 @@ def after(rules,q,a,b):
         if q.popleft()=='1':q.extend(rules[s%len(rules)])
     return q
 
-def audit_dfa(p,dfa,entry,whole_pass):
+def audit_dfa(p,dfa,entry,whole_pass,initial="1"):
     k=len(p);tab=dfa['trans'];fin=dfa['final'];starts=dfa['starts']
     n=len(fin)
     require(len(tab)==n and len(starts)==k and all(isinstance(v,bool) for v in fin))
@@ -37,7 +37,7 @@ def audit_dfa(p,dfa,entry,whole_pass):
     def advance(i,w):
         for x in w:i=tab[i][x=='1']
         return i
-    require(fin[advance(starts[entry%k],queue_at(p,entry))],p,"DFA entry")
+    require(fin[advance(starts[entry%k],queue_at(p,entry,initial))],p,"DFA entry")
     app=[[advance(q,w) for q in range(n)] for w in p]
     seen_nodes=0
     if whole_pass:

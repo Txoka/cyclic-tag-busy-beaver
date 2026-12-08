@@ -29,8 +29,11 @@ struct Word {
 int main(int argc, char **argv) {
     if (argc != 2) return 2;
     const auto cap = std::stoull(argv[1]);
-    std::string code;
-    while (std::cin >> code) {
+    std::string description;
+    while (std::cin >> description) {
+        const auto sep = description.find(':');
+        const auto input = sep == std::string::npos ? "1" : description.substr(0, sep);
+        const auto code = sep == std::string::npos ? description : description.substr(sep + 1);
         std::vector<std::uint64_t> rules{0};
         std::vector<unsigned> widths{0};
         for (const char c : code) {
@@ -42,8 +45,11 @@ int main(int argc, char **argv) {
             } else throw std::invalid_argument("invalid production");
         }
         Word curr, next;
-        curr.append(1, 1);
-        std::uint64_t steps = 0, queue = 1;
+        for (char c : input) {
+            if (c != '0' && c != '1') throw std::invalid_argument("invalid input bit");
+            curr.append(c == '1', 1);
+        }
+        std::uint64_t steps = 0, queue = curr.bits;
         unsigned phase = 0;
         while (queue && steps < cap) {
             const auto portion = std::min(curr.bits, std::uint64_t(cap - steps));
@@ -56,7 +62,7 @@ int main(int argc, char **argv) {
             std::swap(curr, next);
             next.clear();
         }
-        std::cout << code << ' ' << (queue ? "cutoff" : "halt") << ' ' << steps
+        std::cout << description << ' ' << (queue ? "cutoff" : "halt") << ' ' << steps
                   << " queue " << queue << std::endl;
     }
 }

@@ -56,14 +56,18 @@ def prove(a):
         target = m["build_target"]
         outcome = "exact" if m["discovery_complete"] else "partial"
         counts = {"certified": m["resolved"], "unresolved": m["total"] - m["resolved"]}
-    elif a.size == 11 and not a.census and not a.block:
+    elif a.size in (11, 12) and not a.census and not a.block:
         from .size_eleven import fixed_witness, variable
         lean_root = root / "lean"
-        target, theorem, proposition = (variable if a.mode == "variable" else fixed_witness)(lean_root)
+        if a.size == 12:
+            from .size_twelve import lower_bound
+            target, theorem, proposition = lower_bound(lean_root, a.mode)
+        else:
+            target, theorem, proposition = (variable if a.mode == "variable" else fixed_witness)(lean_root)
         if a.build:
             build_exact(lean_root, target, theorem, proposition)
         print(json.dumps({"size": a.size, "mode": a.mode, "theorem": theorem,
-                          "proof_scope": "exact" if a.mode == "variable" else "lower_bound",
+                          "proof_scope": "exact" if a.size == 11 and a.mode == "variable" else "lower_bound",
                           "proposition": proposition, "lean_built_this_run": a.build,
                           "build_targets": [target]}, indent=2))
         return
