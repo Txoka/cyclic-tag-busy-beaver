@@ -44,7 +44,7 @@ Lean checks all initial words of length at least two in 324 blocks and proves
 `CyclicTag.VariableEleven.exact_value`. For fixed input, `10_10010_0` first
 halts at step 1,859,166. See the [size-eleven proofs](research/size-11/README.md).
 
-At size twelve, the verified lower bounds are 1,859,166 for variable input and 6,328 for fixed input. The censuses leave 14 and 163 raw descriptions open, respectively. See the [size-twelve results and replays](research/size-12/README.md).
+At size twelve, the verified lower bounds are 1,859,166 for variable input and 6,328 for fixed input. The censuses leave 14 and 162 raw descriptions open, respectively. See the [size-twelve results and replays](research/size-12/README.md).
 
 ## Model and size convention
 

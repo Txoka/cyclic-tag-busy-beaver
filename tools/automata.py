@@ -25,7 +25,7 @@ class DFA:
         while True:
             groups={};new=[]
             for q in range(len(tr)):
-                sig=(finals[q],part[tr[q][0]],part[tr[q][1]])
+                sig=(finals[q],tuple(part[dest] for dest in tr[q]))
                 new.append(groups.setdefault(sig,len(groups)))
             if new==part:break
             part=new

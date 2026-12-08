@@ -49,3 +49,18 @@ Two further simulations, one using complete passes and one using a FIFO queue, a
 A bounded SAT search allowed an arbitrary deterministic binary automaton with a separate start state for each rule phase. It required the automaton to accept the actual queue after 18 passes, reject the empty queue in every phase, and preserve acceptance under every complete pass. CaDiCaL reported unsatisfiable through five states for each program. The six-state searches timed out. Larger invariants and later entry points remain possible.
 
 If both run forever, F(11) is 1,859,166. If either halts, F(11) exceeds 100 billion.
+
+## Hand analysis of the fixed-input holdouts
+
+The [Lean analysis](../../lean/CyclicTag/FixedEleven/HandAnalysis.lean) treats each nonempty production as one token. A pass consumes the old queue once. For both machines, `Z = 0` always emits nothing. The table gives the sequence emitted by each other token at its starting phase.
+
+| Start phase | `11011_1__0` X = 11011 | Y = 1 | `110_111_0_` X = 110 | Y = 111 |
+|---:|---|---|---|---|
+| 0 | XYZX | X | XY | XYZ |
+| 1 | YXY | Y | YZ | YZ |
+| 2 | ZY | empty | Z | ZX |
+| 3 | ZXZ | Z | X | XY |
+
+For `110_111_0_`, a queue made of whole productions empties within two passes exactly when it contains no Y and every X begins in phase 2. Every other X, and every Y, emits a token that survives the next pass. For both programs, the phase-zero input `(0011)^m` first halts at step `5m` for every `m ≥ 0`. One pass produces exactly `m` zeroes. This gives arbitrarily large halting inputs with half of their bits set. The fixed start `1` still needs its own proof.
+
+Build the hand proofs with `lake --dir lean build CyclicTag.FixedEleven.HandAnalysis`. The [inverse-pass finder](../../finder/inverse_pass.py) searches backward from the empty queue for a closed nonhalting language. Running it on both size-eleven holdouts did not settle them. It proved the size-twelve program `110_111_0_0`, whose last production is a single zero.

@@ -8,6 +8,7 @@ program	proof	source_program	entry_step	source_step
 10_11_0_101	pass_dfa		96	
 10_1_0_1110	pass_dfa		114	
 110101_1__0	pass_dfa		499	
+110_111_0_0	pass_dfa		4	
 110_111__00	pass_dfa		235	
 1110_10_1_0	join	10_1_0_1110	0	3
 1111_1__1_0	pass_dfa		189	

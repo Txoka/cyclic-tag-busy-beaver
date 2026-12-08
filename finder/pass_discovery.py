@@ -3,6 +3,7 @@
 from collections import defaultdict
 from functools import lru_cache
 
+from .inverse_pass import inverse_pass_language
 from .reuse import binary_dfa
 
 
@@ -282,3 +283,8 @@ def search_passes(w, p, limit, max_queue, *, deep=False):
                 cert = protected_factors(a, starts, 4 * width, min(width + 1, 4), 500)
                 if cert:
                     return cert
+    # Try the backward extinction languages on holdouts left by forward search.
+    for a, starts in layers:
+        cert = inverse_pass_language(a, starts)
+        if cert:
+            return cert
