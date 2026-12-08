@@ -173,7 +173,7 @@ The exact endpoints and fixed-input aggregate report only `propext` and
 | [`tests/`](tests/README.md) | Computational regression suite |
 | [`manuscript/`](manuscript/main.tex) | Draft paper and references |
 | [`zfc/`](zfc/README.md) | Conditional compilation argument and its verification limits |
-| [`finder/`](finder) | Cyclic-tag Python package for checkpointed search and export |
+| [Finder guide](docs/FINDER.md) | Check a machine against earlier proofs, resume a census and build its Lean theorem |
 | [`discovery/`](discovery) | Cyclic-tag discovery and verification scripts |
 
 ## Limitations and publication status

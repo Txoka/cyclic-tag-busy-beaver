@@ -22,7 +22,7 @@ def load(name, file):
 previous = load('fixed_eleven', HERE.parent / 'size-11/check_fixed.py')
 small, automata, factors = previous.small, previous.census, previous.factors
 
-factor_sets = load('factor_sets', HERE / 'factor_sets.py')
+factor_sets = load('factor_sets', HERE.parents[1] / 'finder/factor_sets.py')
 
 
 def require(condition, message):

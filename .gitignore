@@ -23,3 +23,5 @@ __pycache__/
 /lean/CyclicTag/FixedEleven/Witness/
 /lean/CyclicTag/SizeTwelve/FixedWitness/
 /lean/CyclicTag/SizeTwelve/LongWitness/
+/lean/CyclicTag/Reused/
+/lean/CyclicTag/FixedSearch/

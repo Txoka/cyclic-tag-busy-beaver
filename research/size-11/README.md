@@ -18,6 +18,8 @@ The variable-input theorem is `CyclicTag.VariableEleven.exact_value : ExactValue
 
 The [source archive](variable-lean.tar.gz) contains the 408 generated block, coverage and invariant modules. It includes the proof inputs for 15 of the original multi-bit holdouts as whole-pass automata. The sixteenth uses a rotated step invariant. The build also reconstructs the fixed-input size-ten dependencies. Both size-eleven endpoints passed a typed axiom audit with only `propext` and `Quot.sound`.
 
+The [portable multi-bit census](long-census.jsonl.gz) contains all 76,684 variable-input descriptions whose initial word has at least two bits. It records 52,879 first halts and 23,805 nonhalting certificates, including the 16 resolved holdouts. The finder reads these certificates directly when checking larger sizes.
+
 The fixed-input command regenerates the checkpointed first-halting proof for the [community witness](https://wiki.bbchallenge.org/wiki/Cyclic_Tag). The [lower-bound theorem](../../lean/CyclicTag/FixedEleven/Lower.lean) applies any purported exact upper bound to that witness.
 
 ## Fixed-input census

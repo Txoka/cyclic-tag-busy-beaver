@@ -1,92 +1,51 @@
-# Finding further values
+# Finding and verifying cyclic-tag values
 
-Python 3 standard library only; Linux/macOS (POSIX timers and optional address-space limit).
-The search is resumable and writes each finished case to SQLite. A timeout,
-queue cap, memory cap, or failed certificate is **unresolved**, never nonhalting.
+## Check one machine
 
-The [size-eleven proof](../research/size-11/README.md) gives the exact variable-input value. To reproduce the independent discovery search from the repository root, start with a one-hour budget:
+The finder tries earlier halting and nonhalting certificates before it starts a new search. A single-machine check reads the published proof inputs directly. It needs Python 3 on Linux or macOS. Add `--build` with the pinned Lean toolchain on your path to generate and kernel-check the theorem.
 
-```sh
-python3 -m finder.search --size 11 --db runs/n11.sqlite --steps 2000 --seconds 3600
-```
-
-Run the same command to continue unattempted descriptions. Ctrl-C is safe:
-finished cases remain in the database. Retries rotate through survivors in
-least-recently-attempted order, so repeated short runs do not starve later cases.
-A retry starts the individual trajectory again; enumeration progress is resumed.
-The time budget is checked between
-cases; the default per-case time limit is three seconds.
-
-Inspect progress:
+**Verify the size-12 transfer from the size-10 halting witness**
 
 ```sh
-python3 -m finder.search --size 11 --db runs/n11.sqlite --status
+python3 -m finder.search --program 1_00_1001 --initial 10 --steps 0 --build
 ```
 
-After the initial pass, retry survivors with larger budgets:
+With the default reuse window, the target reaches the size-10 witness after two steps. The first halt is at 1,626,864 steps. The result gives the source machine, both prefix lengths and the checked Lean theorem. The discovery step limit can be zero because the reuse pass has a separate budget.
+
+## Run a census
 
 ```sh
-python3 -m finder.search --size 11 --db runs/n11.sqlite --retry-unresolved --steps 20000 --max-queue 100000 --case-seconds 15 --backward-cap 5000 --seconds 3600
+python3 -m finder.search --size 12 --mode variable --seconds 3600
+python3 -m finder.search --size 12 --mode variable --status
+python3 -m finder.search --size 12 --mode variable --retry-unresolved --reuse-steps 256 --steps 20000 --case-seconds 15
 ```
 
-Default process address-space cap is 2048 MiB, cycle-history cap is 8 MB per
-case, and queue cap is 20,000 bits. These are search resources, not mathematical
-upper bounds. Increase them deliberately if survivors hit those limits.
-Keep one writer per database. Use a different database for each size.
+Choose `--mode fixed` for programs that start on the word `1`. The default mode is `variable`. In that convention the input length counts toward the size.
 
-## Formal verification
+A census appends its completed attempts to `runs/{mode}-{size}.proofs.jsonl`. Running the same command resumes the census. Retries take unresolved cases in order of their last attempt. Ctrl-C preserves finished cases. Supply `--journal PATH` to choose another file. Existing SQLite checkpoints also work with `--db PATH`. Use a separate checkpoint for each size and convention.
 
-A search result is marked `lean_verified: false`: discovery is not a formal
-proof. Export a stopped/checkpointed run:
+The finder reads the published registry, the archived size-10, 11 and 12 certificates, and lower-size finder checkpoints in `runs/` and beside the current checkpoint. If the lower-size check finds no proof, the finder also checks any archived certificate for that exact machine and size. A successful new certificate becomes available to the next size automatically. Open cases provide no evidence.
+
+For each machine, the finder looks up its periodic rule sequence, including rotations and repetitions. It checks for an earlier start or a common queue with aligned rule phases. If the target reaches an earlier halter after `t` steps at source step `u`, and the source first halted at `H`, the target first halts at `t + H - u`. It also tests whether a queue enters a previously certified step language, whole-pass language, or protected-factor set. For step automata from the published registry, the finder also tests different rule lists. It checks which productions preserve the language at each phase, then checks whether the current queue enters it. Each transfer checks its own hypotheses. A matching program name alone establishes nothing.
+
+`--reuse-steps` defaults to 64 steps on each trajectory. A later merger can escape this search. If reuse finds no certificate, the normal discovery methods run. The default discovery limit is 2,000 steps. The per-case limit is three seconds and the queue cap is 20,000 bits. A timeout or cutoff leaves the case unresolved.
+
+## Build the Lean proof
+
+Run a census and build its proof in one command:
 
 ```sh
-python3 -m finder.export_lean --db runs/n11.sqlite
+python3 -m finder.search --size 4 --mode fixed --build
 ```
 
-The exporter prints the exact Lean build target and a staged build manifest.
-Long runs are sampled at checkpoints (256 steps by default), every segment
-is checked by Lean, and the proved run-composition rule joins them. This
-avoids expanding one enormous simulation expression or listing every state. If discovery is incomplete,
-this is `CyclicTag.Found.Size11.Partial`; it checks only resolved cases and
-proves no exhaustive upper bound. If every description is classified, it is
-`CyclicTag.Found.Size11.Upper`:
+To build from an existing checkpoint, use:
 
 ```sh
-python3 tools/build_found.py --size 11 --jobs 2
+python3 tools/reproduce.py census --size 12 --mode variable --journal runs/variable-12.proofs.jsonl --build
 ```
 
-The bounded builder also checks the exact numerical theorem type and its
-axiom dependencies, then writes a proof receipt under `runs/build-11/`.
-Only a successful build and typed audit of `Upper` establishes the theorem
-`CyclicTag.Found.Size11.exact_value`. Inspect `#print axioms` in the output;
-only standard Lean axioms should occur. Exporting files is not verification.
-Larger builds can require substantial CPU time and memory. Size 11 has
-175,099 descriptions; size 12 has 527,345. Start size 12 by changing both the
-size and database filename. Completion at one size does not guarantee that
-our existing nonhalting methods can solve the next.
+A complete census produces a typed and axiom-audited exact theorem. An incomplete census produces a proof for the certified subset. The finder reports which one it built. The published results and their independent reproduction commands are in the [size-11 report](../research/size-11/README.md) and [size-12 report](../research/size-12/README.md).
 
-The round trip was tested by independently finding all size-five cases,
-exporting certificates, and successfully compiling a new Lean theorem that
-the exact value is 6. Tests also reject forged halting/cycle certificates and
-check that a cutoff remains unresolved.
+The fixed-input size-10 journal round trip reproduced all 19,683 descriptions with the discovery step limit at zero. Of these, 4,048 used smaller-size evidence and 15,635 used the archived fixed-input size-10 certificates. Lean checked the generated theorem `CyclicTag.FixedSearch.Size10.exact_value : ExactFixedValue 10 1626862`. Its axiom report lists `propext` and `Quot.sound`.
 
-## Longer halters
-
-The published program `1001_1_00` with initial word `1` has variable-input
-size 11 and runs for 1,626,862 steps (community fixed-input size 10). A
-2,000-step pass therefore cannot classify every halter. After the first pass,
-try longer survivor runs, for example:
-
-```sh
-python3 -m finder.search --size 11 --db runs/n11.sqlite --retry-unresolved --steps 2000000 --case-seconds 120 --seconds 3600
-```
-
-This is a search budget, not an upper bound. The published champion was
-re-simulated here and its peak queue was 1,593 bits. Other cases may require
-different limits. The prior result is credited to the [community table](https://wiki.bbchallenge.org/wiki/Cyclic_Tag).
-
-Checkpoint proofs were tested on the 717-step halter, a 774-step cycle with
-an entry prefix, a delayed DFA invariant, and complete small censuses. Large
-new traces can still take substantial time to verify; no higher exact value
-is promised. If the address-space limit is unavailable on a POSIX platform,
-use `--memory-mb 0` only when you intend to disable that limit.
+For staged builds with logs and a source-hashed receipt, export first with `python3 -m finder.export_lean --journal PATH`, then run `python3 tools/build_found.py --size N --mode fixed --jobs 2` (or use `--mode variable`).

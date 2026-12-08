@@ -73,6 +73,6 @@ def build_exact(lean_root, target, theorem, proposition, jobs=4):
                           result.stdout.strip())
     if not report:
         raise ValueError(f'missing axiom report for {theorem}')
-    unexpected = set(report[1].split(', ')) - {'propext', 'Quot.sound', 'Classical.choice'}
+    unexpected = {name.strip() for name in report[1].split(',')} - {'propext', 'Quot.sound', 'Classical.choice'}
     if unexpected:
         raise ValueError(f'unapproved axiom dependencies: {", ".join(sorted(unexpected))}')

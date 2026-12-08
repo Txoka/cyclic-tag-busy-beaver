@@ -61,7 +61,7 @@ def trap_dfa(p, mask):
     ], final=[False] * k + [i % g == 1 % g for i in range(k)], starts=list(range(k)))
 
 
-def find_matches(p, data):
+def find_matches(p, data, initial="1"):
     k = len(p)
     pairs = [(int(phase), w) for phase, w in data["sets"]]
     want(pairs and all(0 <= i < k and w and set(w) <= {"0", "1"} for i, w in pairs),
@@ -77,7 +77,7 @@ def find_matches(p, data):
                     return lookup[key], j
         raise ValueError(f"{p}: missing protected factor at phase {phase}")
 
-    w, phase = "1", 0
+    w, phase = initial, 0
     for _ in range(data["entry"]):
         want(bool(w), "Premature halt before protected-factor entry")
         w = w[1:] + (p[phase] if w[0] == "1" else "")

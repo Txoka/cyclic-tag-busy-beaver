@@ -1,7 +1,7 @@
 """Untrusted checkpoint sampling; Lean verifies every short run and its composition."""
 from .lean_literals import word,program,invariant_literal
 
-def emit_record(root,size,rank,row,invariant=None,chunk=256,per_file=64):
+def emit_record(root,size,rank,row,invariant=None,chunk=256,per_file=64,namespace=None):
     assert chunk>0
     kind='halt' if row['kind']=='halt' else 'cycle' if row['proof']=='cycle' else 'dfa'
     entry=row.get('entry',0) if kind=='cycle' else invariant['entry'] if kind=='dfa' else 0
@@ -16,7 +16,7 @@ def emit_record(root,size,rank,row,invariant=None,chunk=256,per_file=64):
             if t==entry:entry_index=len(states)-1
     if kind=='halt':assert w and not (w[1:]+(p[phase] if w[0]=='1' else ''))
     if kind=='cycle':assert row['period']>0 and states[-1]==states[entry_index] and states[-1][0]
-    namespace=f'CyclicTag.Found.Size{size}.Long{rank}';out=root/f'lean/CyclicTag/Found/Size{size}/Long{rank}';out.mkdir(parents=True,exist_ok=True)
+    namespace=namespace or f'CyclicTag.Found.Size{size}.Long{rank}';out=(root/'lean').joinpath(*namespace.split('.'));out.mkdir(parents=True,exist_ok=True)
     options=['set_option maxHeartbeats 0','set_option maxRecDepth 1000000']
     (out/'Header.lean').write_text('\n'.join(['import CyclicTag.ProofRecords']+options+[f'namespace {namespace}',f'noncomputable def prog : Program := {program(p)}',f'noncomputable def inputWord : Word := {word(row["W"])}',f'end {namespace}'])+'\n')
     stages={'headers':[namespace+'.Header'],'states':[],'segments':[],'proofs':[namespace+'.Proof']}

@@ -26,7 +26,10 @@ def variable(lean_root):
             'CyclicTag.ExactValue 11 1626862')
 
 
+FIXED_WITNESS = ('CyclicTag.FixedEleven.Witness', ['10', '10010', '0'], '1', 1859166)
+
+
 def fixed_witness(lean_root):
-    emit(lean_root, 'CyclicTag.FixedEleven.Witness', ['10', '10010', '0'], '1', 1859166, 4096, 8)
+    emit(lean_root, *FIXED_WITNESS, 4096, 8)
     return ('CyclicTag.FixedEleven.Lower', 'CyclicTag.FixedEleven.lower_bound',
             '∀ {v : Nat}, CyclicTag.ExactFixedValue 11 v → 1859166 ≤ v')
